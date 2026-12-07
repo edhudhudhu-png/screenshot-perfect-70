@@ -22,10 +22,10 @@ async function extractFrames(buffer: ArrayBuffer): Promise<Frame[]> {
 
     if (match && dataEnd <= view.byteLength) {
       const compressed = bytes.slice(dataStart, dataEnd);
-      let imageBytes: BlobPart = compressed;
+      let imageBytes: BlobPart = compressed.buffer as ArrayBuffer;
       if (method === 8) {
         if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador não oferece suporte à descompactação dos frames.');
-        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        const stream = new Blob([compressed.buffer as ArrayBuffer]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
         imageBytes = await new Response(stream).arrayBuffer();
       } else if (method !== 0) {
         throw new Error(`Método de compactação não suportado: ${method}`);
@@ -83,27 +83,63 @@ export function ScrollFrameSequence() {
       const frames = await extractFrames(await response.arrayBuffer());
       if (!frames.length) throw new Error('Nenhum frame foi encontrado no arquivo ZIP.');
 
-      const images = await Promise.all(frames.map(({ blob }) => new Promise<HTMLImageElement>((resolve, reject) => {
-        const url = URL.createObjectURL(blob);
-        const image = new Image();
-        image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
-        image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Falha ao decodificar um frame da animação.')); };
-        image.src = url;
-      })));
       if (cancelled) return;
 
+      const imageCache = new Map<number, HTMLImageElement>();
+      const pendingImages = new Map<number, Promise<HTMLImageElement>>();
+      let currentFrame = 0;
+      const loadImage = (index: number) => {
+        const cached = imageCache.get(index);
+        if (cached) {
+          imageCache.delete(index);
+          imageCache.set(index, cached);
+          return Promise.resolve(cached);
+        }
+        const pending = pendingImages.get(index);
+        if (pending) return pending;
+        const frame = frames[index];
+        if (!frame) return Promise.reject(new Error('Frame inexistente.'));
+        const promise = new Promise<HTMLImageElement>((resolve, reject) => {
+          const url = URL.createObjectURL(frame.blob);
+          const image = new Image();
+          image.onload = () => {
+            URL.revokeObjectURL(url);
+            imageCache.set(index, image);
+            while (imageCache.size > 10) imageCache.delete(imageCache.keys().next().value as number);
+            pendingImages.delete(index);
+            resolve(image);
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(url);
+            pendingImages.delete(index);
+            reject(new Error('Falha ao decodificar um frame da animação.'));
+          };
+          image.src = url;
+        });
+        pendingImages.set(index, promise);
+        return promise;
+      };
+      const render = () => {
+        const index = Math.max(0, Math.min(frames.length - 1, Math.round(currentFrame)));
+        loadImage(index).then(image => { if (!cancelled && index === Math.round(currentFrame)) draw(image); }).catch(error => console.error(error));
+        for (let ahead = 1; ahead <= 3; ahead += 1) {
+          if (index + ahead < frames.length) loadImage(index + ahead).catch(() => undefined);
+        }
+      };
+
       canvas.hidden = false;
-      draw(images[0]);
+      await loadImage(0).then(draw);
+      for (let index = 1; index < Math.min(5, frames.length); index += 1) loadImage(index).catch(() => undefined);
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
 
       const playhead = { frame: 0 };
-      const render = () => draw(images[Math.round(playhead.frame)] ?? images[0]);
+      const updateFrame = () => { currentFrame = playhead.frame; render(); };
       const tween = gsap.to(playhead, {
         frame: images.length - 1,
         ease: 'none',
-        onUpdate: render,
+        onUpdate: updateFrame,
         scrollTrigger: {
           trigger: scene,
           start: 'top top',
@@ -117,7 +153,7 @@ export function ScrollFrameSequence() {
       window.addEventListener('resize', resize, { passive: true });
       cleanup = () => {
         window.removeEventListener('resize', resize);
-        tween.scrollTrigger?.kill();
+        ScrollTrigger.getAll().filter(trigger => trigger.trigger === scene).forEach(trigger => trigger.kill());
         tween.kill();
       };
       ScrollTrigger.refresh();
