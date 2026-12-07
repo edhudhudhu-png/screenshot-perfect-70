@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import {
-  ArrowUpRight,
   Bell,
   Building2,
   Check,
@@ -110,7 +109,7 @@ function AdminPage() {
           <div className="admin-breadcrumb">Vila Lamour <ChevronRight size={14}/> Administração</div>
           <div className="admin-top-actions">
             <button className="admin-search-trigger" onClick={() => { setSearchOpen(true); setQuery(''); }} aria-label="Abrir busca global">
-              <Search size={16}/><span>Buscar no painel</span><kbd>Ctrl K</kbd>
+              <Search size={16}/><span>Buscar no painel</span><kbd>⌘ / Ctrl K</kbd>
             </button>
             <button className="admin-icon-button" aria-label="Notificações"><Bell size={18}/></button>
             <div className="admin-avatar" aria-label="Perfil administrativo">VL</div>
@@ -246,7 +245,7 @@ function AdminPage() {
                 </button>
               )) : <p className="admin-command-empty">Nenhum resultado encontrado.</p>}
             </div>
-            <div className="admin-command-footer"><span>↑↓ para navegar · ESC para fechar</span><span>Atalho <kbd>Ctrl</kbd> + <kbd>K</kbd></span></div>
+            <div className="admin-command-footer"><span>↑↓ para navegar · ESC para fechar</span><span>Atalho <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></span></div>
           </section>
         </div>
       )}
