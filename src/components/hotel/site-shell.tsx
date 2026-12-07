@@ -100,8 +100,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
           heroTimeline
             .to('.hero-content', { yPercent: -22, opacity: 0, scale: 0.97, ease: 'none' }, 0)
-            .to('.hero-bottom', { y: -18, opacity: 0, ease: 'none' }, 0)
-            ;
+            .to('.hero-bottom', { y: -18, opacity: 0, ease: 'none' }, 0);
         }
       });
 
