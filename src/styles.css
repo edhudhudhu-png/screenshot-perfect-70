@@ -287,7 +287,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .experience-grid { gap: 15px; } .experience-item .image-frame { height: 240px; }
 }
 @media (max-width: 700px) {
-  .site-header, .site-header.is-scrolled, .site-header.is-open { height: 78px; padding: 0 6%; }
+  .site-header, .site-header.is-scrolled, .site-header.is-open { display: flex; justify-content: space-between; height: 78px; padding: 0 6%; }
   .wordmark-main { font-size: 26px; } .wordmark-sub { font-size: 8px; }
   .desktop-nav, .language-control { display: none; } .header-actions { gap: 18px; }
   .header-actions .hotel-button { min-height: 36px; padding: 0 15px; font-size: 9px; }
