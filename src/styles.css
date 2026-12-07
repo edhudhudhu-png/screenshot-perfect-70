@@ -526,3 +526,23 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .admin-stat-grid { grid-template-columns: 1fr 1fr; }
   .admin-progress-number { font-size: 26px; }
 }
+
+
+/* Keep all administrative interface copy comfortably readable (13px minimum). */
+.admin-shell :where(
+  .admin-brand-caption,
+  .admin-nav-label,
+  .admin-eyebrow,
+  .admin-demo-badge,
+  .admin-stat-foot,
+  .admin-progress-caption,
+  .admin-check-copy small,
+  .admin-command-label,
+  .admin-command-results small,
+  .admin-command-footer,
+  .admin-nav-count,
+  .admin-footer,
+  .admin-search-trigger kbd,
+  .admin-command-footer kbd,
+  .admin-status
+) { font-size: 13px; }
