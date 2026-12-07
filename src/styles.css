@@ -199,7 +199,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .mobile-toggle { display: none; }
 .mobile-nav { display: none; }
 .mobile-nav a.active { color: var(--gold); }
-.hero { height: min(900px, 91svh); min-height: 650px; position: relative; overflow: hidden; color: var(--on-image); }
+.hero-scroll-scene { position: relative; height: 155svh; }
+.hero { height: 100svh; min-height: 620px; position: sticky; top: 0; overflow: hidden; color: var(--on-image); }
+.hero-image { will-change: transform; transform-origin: center center; }
+.hero-content, .hero-bottom { will-change: transform, opacity; }
 .hero-image, .image-cover { width: 100%; height: 100%; object-fit: cover; }
 .hero-image { position: absolute; inset: 0; object-position: center 55%; }
 .hero::after, .cover-heading::after { content: ''; position: absolute; inset: 0; background: var(--image-gradient); pointer-events: none; }
@@ -278,7 +281,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .dialog-search .hotel-button { margin: 0; }
 .dialog-search .search-field input, .dialog-search .search-field select { height: 32px; }
 .language-menu { position: absolute; top: 72px; background: var(--primary); padding: 12px 18px; border: 1px solid var(--gold); width: 190px; font-size: 11px; line-height: 1.8; }
-@media (min-width: 1600px) { .hero { max-height: 920px; } }
+@media (min-width: 1600px) { .hero { max-height: none; } }
 @media (max-width: 1000px) {
   .site-header { padding: 0 4%; } .desktop-nav { gap: 20px; } .header-actions { gap: 16px; }
   .search-band { margin-left: 4%; margin-right: 4%; padding: 20px 15px; } .search-field { padding: 0 12px; }
@@ -294,7 +297,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .mobile-toggle { display: flex; width: 25px; height: 36px; }
   .mobile-nav { display: flex; position: absolute; top: 78px; left: 0; right: 0; background: color-mix(in oklch, var(--primary) 94%, transparent); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); flex-direction: column; padding: 28px 6% 40px; gap: 23px; border-bottom: 1px solid var(--gold); box-shadow: 0 18px 35px oklch(0.12 0.02 165 / 18%); }
   .mobile-nav a { font-family: var(--font-display); font-size: 30px; }
-  .hero { height: 79svh; min-height: 570px; } .hero-image { object-position: 60% center; }
+  .hero-scroll-scene { height: 132svh; } .hero { height: 100svh; min-height: 570px; } .hero-image { object-position: 60% center; }
   .hero-content { padding: 95px 25px 70px; } .hero h1 { font-size: 47px; max-width: 450px; margin-top: 23px; }
   .hero-description { max-width: 250px; line-height: 1.7; font-size: 12px; margin-top: 21px; }
   .hero-content .hotel-button { margin-top: 25px; font-size: 9px; }
@@ -317,4 +320,11 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .cover-heading { height: 420px; } .cover-heading h1 { font-size: 53px; }
   .cover-heading p { max-width: 280px; line-height: 1.8; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-scene { height: auto; }
+  .hero { position: relative; top: auto; height: min(900px, 91svh); min-height: 650px; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .hero { height: 79svh; min-height: 570px; }
+}
