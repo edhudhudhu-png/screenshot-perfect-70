@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep shared hotel navigation and motion in the root SiteShell, with independently titled leaf content routes; this preserves consistent navigation and social previews.
+- Keep photography URLs and editorial categories in the browser-safe hotel-content module; this allows future official content to replace illustrative material centrally.
+- Keep stay searches frontend-only and explicitly demonstrative until booking integration is requested; this prevents presenting a simulated search as a real reservation.
+- Load GSAP, ScrollTrigger and Lenis inside client effects and honor reduced motion; this keeps browser animation code out of SSR execution.

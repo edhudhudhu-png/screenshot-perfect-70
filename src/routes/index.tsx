@@ -1,23 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from '@tanstack/react-router';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { StaySearch } from '@/components/hotel/stay-search';
+import { ConceptSection, DestinationsSection, ExperiencesSection, AboutSection } from '@/components/hotel/sections';
+import { images, pageHead } from '@/lib/hotel-content';
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute('/')({
+  head: () => pageHead('O tempo é seu', 'Descubra a essência Vila Lamour. Hospitalidade, natureza e momentos que convidam a desacelerar.', images.coast),
   component: Index,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  return <><section className="hero"><img className="hero-image" src={images.coast} alt="Cenário ilustrativo de hotel com varanda, piscina e vista para o mar" fetchPriority="high"/><div className="hero-content"><div className="eyebrow">Vila Lamour · O tempo é seu</div><h1>Há lugares que fazem<br/>o tempo <em>desacelerar.</em></h1><p className="hero-description">Descubra uma nova forma de viver cada momento.</p><Button asChild variant="hero"><a href="#conceito">Descubra o Vila Lamour <ArrowRight/></a></Button></div><div className="hero-bottom"><a href="#conceito"><ArrowDown size={15}/> Permita-se descobrir</a><span>Hospitalidade com alma</span><span>Imagem ilustrativa</span></div></section><div className="search-band"><StaySearch/></div><ConceptSection/><DestinationsSection/><ExperiencesSection/><AboutSection/></>;
 }
