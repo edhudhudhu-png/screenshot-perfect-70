@@ -35,7 +35,22 @@ export function SiteShell({ children }: { children: ReactNode }) {
       const ctx = gsap.context(() => {
         if (document.querySelector('.hero')) gsap.from('.hero-content > *', { y: 25, opacity: 0, duration: 1.1, stagger: .12, ease: 'power2.out', clearProps: 'all' });
         gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(element => gsap.from(element, { y: 30, opacity: 0, duration: .9, ease: 'power2.out', scrollTrigger: { trigger: element, start: 'top 92%', once: true }, clearProps: 'all' }));
-        if (document.querySelector('.hero')) gsap.to('.hero-image', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+        const heroScene = document.querySelector('.hero-scroll-scene');
+        if (heroScene) {
+          const heroTimeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: heroScene,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.8,
+              invalidateOnRefresh: true,
+            },
+          });
+          heroTimeline
+            .to('.hero-content', { yPercent: -22, opacity: 0, scale: 0.97, ease: 'none' }, 0)
+            .to('.hero-bottom', { y: -18, opacity: 0, ease: 'none' }, 0)
+            .to('.hero-image', { scale: 1.12, yPercent: 5, ease: 'none' }, 0);
+        }
       });
       dispose = () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
     });
