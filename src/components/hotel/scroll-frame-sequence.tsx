@@ -137,7 +137,7 @@ export function ScrollFrameSequence() {
       const playhead = { frame: 0 };
       const updateFrame = () => { currentFrame = playhead.frame; render(); };
       const tween = gsap.to(playhead, {
-        frame: images.length - 1,
+        frame: frames.length - 1,
         ease: 'none',
         onUpdate: updateFrame,
         scrollTrigger: {
