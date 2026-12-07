@@ -10,14 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DestinosRouteImport } from './routes/destinos'
 import { Route as ExperienciasRouteImport } from './routes/experiencias'
 import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as AdminRouteImport } from './routes/admin'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DestinosRoute = DestinosRouteImport.update({
@@ -35,48 +40,43 @@ const SobreRoute = SobreRouteImport.update({
   path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/destinos': typeof DestinosRoute
   '/experiencias': typeof ExperienciasRoute
   '/sobre': typeof SobreRoute
-  '/admin': typeof AdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/destinos': typeof DestinosRoute
   '/experiencias': typeof ExperienciasRoute
   '/sobre': typeof SobreRoute
-  '/admin': typeof AdminRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/destinos': typeof DestinosRoute
   '/experiencias': typeof ExperienciasRoute
   '/sobre': typeof SobreRoute
-  '/admin': typeof AdminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/destinos' | '/experiencias' | '/sobre' | '/admin'
+  fullPaths: '/' | '/admin' | '/destinos' | '/experiencias' | '/sobre'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/destinos' | '/experiencias' | '/sobre' | '/admin'
-  id: '__root__' | '/' | '/destinos' | '/experiencias' | '/sobre' | '/admin'
+  to: '/' | '/admin' | '/destinos' | '/experiencias' | '/sobre'
+  id: '__root__' | '/' | '/admin' | '/destinos' | '/experiencias' | '/sobre'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   DestinosRoute: typeof DestinosRoute
   ExperienciasRoute: typeof ExperienciasRoute
   SobreRoute: typeof SobreRoute
-  AdminRoute: typeof AdminRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -86,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/destinos': {
@@ -109,22 +116,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   DestinosRoute: DestinosRoute,
   ExperienciasRoute: ExperienciasRoute,
   SobreRoute: SobreRoute,
-  AdminRoute: AdminRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
