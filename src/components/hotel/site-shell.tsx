@@ -24,17 +24,68 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [menu]);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let dispose = () => {}; let cancelled = false;
+    let cancelled = false;
+    let dispose = () => {};
+
     Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
       if (cancelled) return;
+
       gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ duration: 1.1, anchors: true });
+      const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: true });
       lenis.on('scroll', ScrollTrigger.update);
+
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
-      const ctx = gsap.context(() => {
-        if (document.querySelector('.hero')) gsap.from('.hero-content > *', { y: 25, opacity: 0, duration: 1.1, stagger: .12, ease: 'power2.out', clearProps: 'all' });
-        gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(element => gsap.from(element, { y: 30, opacity: 0, duration: .9, ease: 'power2.out', scrollTrigger: { trigger: element, start: 'top 92%', once: true }, clearProps: 'all' }));
+
+      dispose = () => {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
+    });
+
+    return () => {
+      cancelled = true;
+      dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let cancelled = false;
+    let context: ReturnType<typeof import('gsap').gsap.context> | undefined;
+    let refreshFrame = 0;
+
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      context = gsap.context(() => {
+        if (document.querySelector('.hero')) {
+          gsap.from('.hero-content > *', {
+            y: 25,
+            opacity: 0,
+            duration: 1.1,
+            stagger: .12,
+            ease: 'power2.out',
+            clearProps: 'all',
+          });
+        }
+
+        gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(element => {
+          gsap.from(element, {
+            y: 30,
+            opacity: 0,
+            duration: .9,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: element,
+              start: 'top 92%',
+              once: true,
+            },
+            clearProps: 'all',
+          });
+        });
+
         const heroScene = document.querySelector('.hero-scroll-scene');
         if (heroScene) {
           const heroTimeline = gsap.timeline({
@@ -46,15 +97,27 @@ export function SiteShell({ children }: { children: ReactNode }) {
               invalidateOnRefresh: true,
             },
           });
+
           heroTimeline
             .to('.hero-content', { yPercent: -22, opacity: 0, scale: 0.97, ease: 'none' }, 0)
             .to('.hero-bottom', { y: -18, opacity: 0, ease: 'none' }, 0)
             .to('.hero-image', { scale: 1.12, yPercent: 5, ease: 'none' }, 0);
         }
       });
-      dispose = () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
+
+      const refresh = () => {
+        if (!cancelled) ScrollTrigger.refresh();
+      };
+
+      refreshFrame = window.requestAnimationFrame(refresh);
+      document.fonts?.ready.then(refresh);
     });
-    return () => { cancelled = true; dispose(); };
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(refreshFrame);
+      context?.revert();
+    };
   }, [pathname]);
   return <><header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${menu ? 'is-open' : ''}`}><Link to="/" aria-label="Vila Lamour — início"><Wordmark/></Link><nav className="desktop-nav" aria-label="Navegação principal">{navigation.map(item => <Link key={item.to} to={item.to} className={pathname === item.to ? 'active' : ''} aria-current={pathname === item.to ? 'page' : undefined}>{item.label}</Link>)}</nav><div className="header-actions"><div className="language-control"><Button variant="navigation" aria-expanded={language} aria-label="Idioma: português" onClick={() => setLanguage(!language)}>PT <ChevronDown size={12}/></Button>{language && <div className="language-menu">Português · Brasil<br/><span className="opacity-60">Outros idiomas em breve</span></div>}</div><Button variant="hero" onClick={() => setBooking(true)}>Reservar <ArrowUpRight/></Button><Button variant="navigation" className="mobile-toggle" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu} aria-controls="mobile-primary-navigation" onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</Button></div>{menu && <nav id="mobile-primary-navigation" className="mobile-nav" aria-label="Navegação mobile">{navigation.map(item => <Link to={item.to} key={item.to} className={pathname === item.to ? 'active' : ''} aria-current={pathname === item.to ? 'page' : undefined}>{item.label}</Link>)}</nav>}</header><main>{children}</main><footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link to="/"><Wordmark/></Link><p className="footer-tagline">A arte de viver o agora.</p></div><div className="footer-column"><h3>Explore</h3>{navigation.map(item => <Link key={item.to} to={item.to}>{item.label}</Link>)}</div><div className="footer-column"><h3>Destinos</h3><Link to="/destinos">Conheça os cenários</Link><span>Destinos demonstrativos</span></div><div className="footer-column"><h3>Vamos conversar</h3><span>Contato a confirmar</span><span>Redes sociais em breve</span><span>Informações demonstrativas</span></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Vila Lamour. Todos os direitos reservados.</span><span>Fotografias ilustrativas · Uma experiência de apresentação</span><span>Feito para sentir.</span></div></footer><Dialog open={booking} onOpenChange={setBooking}><DialogContent className="booking-dialog"><DialogTitle>Reserve tempo para você.</DialogTitle><DialogDescription>Pesquisa demonstrativa, sem reservas reais.</DialogDescription><div className="dialog-search"><StaySearch id="booking"/></div></DialogContent></Dialog></>;
 }
