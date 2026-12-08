@@ -605,3 +605,16 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .account-header-link { color: inherit; font-size: 11px; white-space: nowrap; opacity: .9; transition: color .2s; }
 .account-header-link:hover { color: var(--gold); }
 @media (max-width: 700px) { .account-header-link { font-size: 10px; } .header-actions { gap: 12px; } }
+
+.guest-stay-card { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.guest-stay-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guest-stay-heading strong { color: var(--primary); font-size: 15px; font-weight: 500; }
+.guest-stay-heading small { color: var(--muted-foreground); font-size: 11px; text-align: right; }
+.guest-stay-card > p { margin-top: 7px; color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
+.guest-stay-review { margin-top: 12px; padding: 12px; background: color-mix(in oklch, var(--primary) 7%, var(--background)); }
+.guest-stay-review span { color: var(--primary); font-size: 12px; }
+.guest-stay-review p { margin-top: 7px; color: var(--muted-foreground); font-size: 13px; line-height: 1.6; }
+.guest-review-form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.guest-review-form label { display: flex; flex-direction: column; gap: 7px; color: var(--foreground); font-size: 12px; }
+.guest-review-form select, .guest-review-form textarea { width: 100%; border: 1px solid var(--border); border-radius: 0; padding: 10px 12px; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; }
+.guest-review-form textarea { resize: vertical; line-height: 1.5; }
