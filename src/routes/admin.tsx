@@ -131,7 +131,7 @@ function AdminPage() {
 
           <div className="admin-notice">
             <span className="admin-notice-dot"/>
-            <p>Este painel é uma prévia de interface. Ainda não há autenticação, banco de dados ou alterações publicadas no site.</p>
+            <p>Esta central ainda tem seções demonstrativas. A área de hóspedes já utiliza dados reais e exige permissões administrativas.</p>
           </div>
 
           <section className="admin-stat-grid" aria-label="Estado da configuração">
