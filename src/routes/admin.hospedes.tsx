@@ -8,19 +8,13 @@ export const Route = createFileRoute('/admin/hospedes')({
   component: AdminGuestsPage,
 });
 
-type Guest = {
-  id: string;
-  full_name: string;
-  created_at: string;
-  guest_private_details: { email: string | null; phone: string | null } | null;
-};
+type GuestAccount = { id: string; full_name: string | null; email: string; phone: string | null; created_at: string };
 
 function AdminGuestsPage() {
   const navigate = useNavigate();
-  const [guests, setGuests] = useState<Guest[]>([]);
+  const [guests, setGuests] = useState<GuestAccount[]>([]);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const [canViewPii, setCanViewPii] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -34,14 +28,15 @@ function AdminGuestsPage() {
         if (active) { setError('Seu usuário não tem permissão administrativa para consultar hóspedes.'); setLoading(false); }
         return;
       }
-      const { data: piiPermission } = await supabase.rpc('current_user_has_network_permission', { p_permission_code: 'guests.pii.read' });
-      const { data, error: listError } = await supabase.from('guests')
-        .select('id, full_name, created_at, guest_private_details(email, phone)')
-        .order('created_at', { ascending: false });
+      const [{ data, error: listError }, { data: staff, error: staffError }] = await Promise.all([
+        supabase.from('profiles').select('id, full_name, email, phone, created_at').order('created_at', { ascending: false }),
+        supabase.from('network_staff').select('user_id').eq('is_active', true),
+      ]);
       if (listError) throw listError;
+      if (staffError) throw staffError;
       if (!active) return;
-      setCanViewPii(Boolean(piiPermission));
-      setGuests((data ?? []) as unknown as Guest[]);
+      const staffIds = new Set((staff ?? []).map((member) => member.user_id));
+      setGuests(((data ?? []) as GuestAccount[]).filter((profile) => !staffIds.has(profile.id)));
       setLoading(false);
     };
     void load().catch((cause) => {
@@ -50,11 +45,8 @@ function AdminGuestsPage() {
     return () => { active = false; };
   }, [navigate]);
 
-  const filtered = guests.filter((guest) => {
-    const details = guest.guest_private_details;
-    return `${guest.full_name} ${canViewPii ? details?.email ?? '' : ''} ${canViewPii ? details?.phone ?? '' : ''}`
-      .toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR'));
-  });
+  const filtered = guests.filter((guest) => `${guest.full_name ?? ''} ${guest.email} ${guest.phone ?? ''}`
+    .toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR')));
 
   return (
     <main className="admin-shell">
@@ -78,8 +70,8 @@ function AdminGuestsPage() {
             : error ? <div className="admin-panel guest-admin-empty">{error}</div>
             : filtered.length ? <div className="admin-panel guest-admin-list">
               {filtered.map((guest) => <article key={guest.id}>
-                <div className="guest-admin-avatar">{guest.full_name.slice(0, 1).toUpperCase() || 'H'}</div>
-                <div><strong>{guest.full_name || 'Nome não informado'}</strong><small>{canViewPii ? `${guest.guest_private_details?.email ?? 'E-mail não informado'} · ${guest.guest_private_details?.phone ?? 'Telefone não informado'}` : 'Dados de contato restritos ao perfil autorizado'}</small></div>
+                <div className="guest-admin-avatar">{(guest.full_name ?? '').slice(0, 1).toUpperCase() || 'H'}</div>
+                <div><strong>{guest.full_name || 'Nome não informado'}</strong><small>{guest.email} · {guest.phone || 'Telefone não informado'}</small></div>
                 <time>{new Date(guest.created_at).toLocaleDateString('pt-BR')}</time>
               </article>)}
             </div> : <div className="admin-panel guest-admin-empty"><Users size={25}/><strong>Nenhum hóspede encontrado</strong><span>Os cadastros realizados aparecerão nesta lista.</span></div>}
