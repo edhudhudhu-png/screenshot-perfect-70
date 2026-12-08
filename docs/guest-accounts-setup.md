@@ -1,6 +1,6 @@
 # Configuração do sistema de hóspedes
 
-O módulo utiliza o projeto Supabase já associado à Vila Lamour e reaproveita o modelo existente: `profiles`, `guests`, `guest_private_details`, `reservations`, `reservation_guests` e `reviews`.
+O módulo utiliza o projeto Supabase já associado à Vila Lamour e reaproveita o modelo existente: `profiles`, `bookings`, `reservations`, `reservation_guests` e `reviews`.
 
 ## Conexão
 
@@ -14,9 +14,11 @@ A chave publishable/anon é própria para uso no navegador. Nunca coloque uma ch
 
 ## Banco de dados
 
-A migração `supabase/migrations/20261208150000_guest_account_network_access.sql` adiciona as permissões de leitura para a área administrativa, sem recriar tabelas existentes nem substituir os triggers de perfil do projeto.
+As migrações deste módulo adicionam apenas permissões e sincronização de e-mail à estrutura que já existe. Elas não recriam tabelas nem substituem o sistema de autenticação atual.
 
-No primeiro acesso autenticado, a área Minha Conta cria o registro de hóspede associado ao perfil e mantém os dados privados de contato em `guest_private_details`. O histórico é carregado das reservas vinculadas em `reservation_guests`; as avaliações são gravadas em `reviews` e entram como pendentes para moderação.
+O cadastro cria o perfil automaticamente pelo trigger existente em `auth.users`. Nome, telefone e data de nascimento são armazenados em `profiles`. A data de nascimento é necessária para o fluxo atual de reservas.
+
+O histórico consulta as reservas criadas pela própria conta e apresenta hotel, datas, quantidade de diárias e status. Após uma reserva concluída, o hóspede pode enviar uma avaliação de 1 a 5 estrelas e um comentário. A avaliação entra como pendente e segue o fluxo de moderação existente.
 
 ## Primeiro administrador da rede
 
@@ -27,9 +29,13 @@ No primeiro acesso autenticado, a área Minha Conta cria o registro de hóspede 
 insert into public.network_staff (user_id, role_id, is_active)
 select u.id, r.id, true
 from auth.users u
-join public.network_roles r on r.role_code = 'network_owner'
+cross join public.network_roles r
 where u.email = 'admin@seudominio.com'
-on conflict (user_id, role_id) do nothing;
+  and r.role_code = 'network_owner'
+  and not exists (
+    select 1 from public.network_staff existing
+    where existing.user_id = u.id and existing.role_id = r.id
+  );
 ```
 
 O papel `network_owner` já possui as permissões de leitura de hóspedes e dados pessoais. Não crie uma tela pública para atribuir permissões.
@@ -40,7 +46,8 @@ No painel Supabase, configure a URL do site e as URLs de redirecionamento para `
 
 ## Privacidade e segurança
 
-- Cada hóspede acessa e altera apenas seu próprio perfil.
-- E-mail e telefone ficam em `guest_private_details`, com política separada de acesso a dados pessoais.
-- A gestão administrativa depende das permissões existentes `guests.read` e `guests.pii.read`.
+- Cada hóspede acessa e altera apenas o próprio perfil.
+- A listagem administrativa exige a permissão `guests.read`; os dados pessoais exigem também a política de acesso PII.
+- O histórico só consulta reservas pertencentes à conta autenticada.
+- As avaliações só podem ser enviadas para estadias concluídas e entram como pendentes de moderação.
 - O cadastro não cria reservas ou avaliações fictícias.
