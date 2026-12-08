@@ -92,7 +92,7 @@ function GuestAccountPage() {
           .eq('created_by_profile_id', session.user.id)
           .in('reservation_id', reservationIds);
         if (reviewsError) throw reviewsError;
-        const reviewByReservation = new Map((reviews ?? []).map((review) => [review.reservation_id, review]));
+        const reviewByReservation = new Map<string, Review>((reviews ?? []).map((review) => [review.reservation_id, review as Review] as const));
         const nextStays = (reservations ?? []).map((reservation) => ({
           ...reservation,
           hotel: Array.isArray(reservation.hotel) ? reservation.hotel[0] ?? null : reservation.hotel,
