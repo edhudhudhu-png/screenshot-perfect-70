@@ -559,3 +559,62 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .admin-command-footer kbd,
   .admin-status
 ) { font-size: 13px; }
+
+/* Guest account and guest-management surfaces */
+.guest-account-page { min-height: 100svh; padding: 38px 22px 60px; background: var(--primary); display: flex; flex-direction: column; align-items: center; }
+.guest-back { align-self: flex-start; margin: 0 auto 24px; width: min(100%, 1040px); display: flex; align-items: center; gap: 9px; color: var(--primary-foreground); font-size: 13px; opacity: .86; }
+.guest-account-card { width: min(100%, 510px); padding: 45px clamp(24px, 7vw, 58px); background: var(--background); color: var(--foreground); border: 1px solid color-mix(in oklch, var(--gold) 45%, transparent); box-shadow: 0 24px 80px oklch(0.12 0.02 165 / 22%); }
+.guest-account-mark { color: var(--primary); text-align: center; font: 500 30px var(--font-display); letter-spacing: .08em; }
+.guest-account-eyebrow { margin-top: 7px; color: var(--muted-foreground); text-align: center; font-size: 10px; letter-spacing: .14em; }
+.guest-account-card h1 { margin-top: 35px; color: var(--primary); text-align: center; font-size: 39px; line-height: 1.1; }
+.guest-account-intro { margin: 13px auto 27px; max-width: 350px; color: var(--muted-foreground); text-align: center; font-size: 13px; line-height: 1.7; }
+.guest-form { display: flex; flex-direction: column; gap: 17px; }
+.guest-form label { display: flex; flex-direction: column; gap: 8px; color: var(--foreground); font-size: 13px; }
+.guest-input-wrap { min-height: 48px; display: flex; align-items: center; gap: 11px; padding: 0 13px; border: 1px solid var(--border); color: var(--muted-foreground); background: color-mix(in oklch, white 45%, var(--background)); }
+.guest-input-wrap input, .guest-form label > input { width: 100%; min-width: 0; height: 46px; border: 1px solid var(--border); border-radius: 0; padding: 0 13px; background: transparent; color: var(--foreground); outline-color: var(--gold); font-size: 13px; }
+.guest-input-wrap input { height: 44px; border: 0; padding: 0; outline: 0; }
+.guest-input-wrap:focus-within, .guest-form label > input:focus { border-color: var(--gold); }
+.guest-eye { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.guest-primary-button { min-height: 49px; margin-top: 5px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border: 1px solid var(--primary); background: var(--primary); color: var(--primary-foreground); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }
+.guest-primary-button:disabled { opacity: .6; cursor: wait; }
+.guest-text-button, .guest-switch button { border: 0; background: transparent; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; font-size: 13px; cursor: pointer; }
+.guest-forgot { align-self: flex-end; margin-top: -8px; }
+.guest-switch { margin-top: 23px; color: var(--muted-foreground); text-align: center; font-size: 13px; }
+.guest-switch button { margin-left: 4px; }
+.guest-feedback { margin-top: 17px; padding: 12px; background: color-mix(in oklch, var(--primary) 9%, var(--background)); color: var(--primary); font-size: 13px; line-height: 1.6; }
+.guest-feedback.is-error { background: oklch(0.94 0.04 25); color: oklch(0.42 0.15 25); }
+.guest-account-foot { margin-top: 35px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted-foreground); text-align: center; font-size: 10px; letter-spacing: .2em; }
+.guest-account-state p { margin-top: 18px; color: var(--muted-foreground); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.guest-account-history { margin-top: 30px; padding: 18px; border: 1px solid var(--border); }
+.guest-account-history span { color: var(--muted-foreground); font-size: 10px; letter-spacing: .12em; }
+.guest-account-history p { margin-top: 9px; color: var(--muted-foreground); font-size: 13px; line-height: 1.6; }
+.guest-admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 20px 0 14px; color: var(--admin-muted); font-size: 13px; }
+.guest-admin-toolbar strong { color: var(--admin-green); font: 32px var(--font-display); }
+.guest-admin-toolbar label { width: min(100%, 360px); min-height: 43px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--admin-line); background: oklch(0.99 0.006 83); }
+.guest-admin-toolbar input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--admin-ink); font-size: 13px; }
+.guest-admin-list article { min-height: 72px; padding: 12px 18px; display: flex; align-items: center; gap: 13px; border-bottom: 1px solid var(--admin-line); }
+.guest-admin-list article:last-child { border-bottom: 0; }
+.guest-admin-avatar { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: color-mix(in oklch, var(--admin-green) 12%, white); color: var(--admin-green); font: 20px var(--font-display); }
+.guest-admin-list article > div:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.guest-admin-list strong { color: var(--admin-ink); font-size: 13px; font-weight: 500; }
+.guest-admin-list small, .guest-admin-list time { color: var(--admin-muted); font-size: 13px; }
+.guest-admin-empty { min-height: 160px; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--admin-muted); text-align: center; font-size: 13px; }
+.guest-admin-empty strong { color: var(--admin-ink); font-weight: 500; }
+@media (max-width: 700px) { .guest-account-page { padding: 24px 15px 40px; } .guest-account-card { padding: 35px 23px; } .guest-account-card h1 { font-size: 34px; } .guest-admin-toolbar { align-items: stretch; flex-direction: column; } .guest-admin-toolbar label { width: 100%; } .guest-admin-list time { font-size: 13px; } }
+
+.account-header-link { color: inherit; font-size: 11px; white-space: nowrap; opacity: .9; transition: color .2s; }
+.account-header-link:hover { color: var(--gold); }
+@media (max-width: 700px) { .account-header-link { font-size: 10px; } .header-actions { gap: 12px; } }
+
+.guest-stay-card { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.guest-stay-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guest-stay-heading strong { color: var(--primary); font-size: 15px; font-weight: 500; }
+.guest-stay-heading small { color: var(--muted-foreground); font-size: 11px; text-align: right; }
+.guest-stay-card > p { margin-top: 7px; color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
+.guest-stay-review { margin-top: 12px; padding: 12px; background: color-mix(in oklch, var(--primary) 7%, var(--background)); }
+.guest-stay-review span { color: var(--primary); font-size: 12px; }
+.guest-stay-review p { margin-top: 7px; color: var(--muted-foreground); font-size: 13px; line-height: 1.6; }
+.guest-review-form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.guest-review-form label { display: flex; flex-direction: column; gap: 7px; color: var(--foreground); font-size: 12px; }
+.guest-review-form select, .guest-review-form textarea { width: 100%; border: 1px solid var(--border); border-radius: 0; padding: 10px 12px; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; }
+.guest-review-form textarea { resize: vertical; line-height: 1.5; }

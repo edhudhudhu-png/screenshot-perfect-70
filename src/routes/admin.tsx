@@ -18,6 +18,7 @@ import {
   Settings2,
   Sparkles,
   X,
+  Users,
 } from 'lucide-react';
 
 export const Route = createFileRoute('/admin')({
@@ -45,6 +46,7 @@ const searchItems = [
   { title: 'Destinos e unidades', description: 'Locais e informações de hospedagem', target: 'admin-destinations', keywords: 'destinos hotéis unidades' },
   { title: 'Experiências', description: 'Serviços e experiências oferecidas', target: 'admin-experiences', keywords: 'experiências serviços atividades' },
   { title: 'Integrações', description: 'Reservas e ferramentas externas', target: 'admin-integrations', keywords: 'reservas motor integração' },
+  { title: 'Hóspedes', description: 'Contas, perfis e cadastros de hóspedes', target: 'admin-guests', keywords: 'clientes hóspedes usuários contas perfil' },
 ] as const;
 
 function AdminPage() {
@@ -92,6 +94,7 @@ function AdminPage() {
           <a href="#admin-destinations"><Compass/><span>Destinos e unidades</span></a>
           <a href="#admin-experiences"><Sparkles/><span>Experiências</span></a>
           <a href="#admin-integrations"><Settings2/><span>Integrações</span></a>
+          <Link to="/admin/hospedes"><Users/><span>Hóspedes</span></Link>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -128,7 +131,7 @@ function AdminPage() {
 
           <div className="admin-notice">
             <span className="admin-notice-dot"/>
-            <p>Este painel é uma prévia de interface. Ainda não há autenticação, banco de dados ou alterações publicadas no site.</p>
+            <p>Esta central ainda tem seções demonstrativas. A área de hóspedes já utiliza dados reais e exige permissões administrativas.</p>
           </div>
 
           <section className="admin-stat-grid" aria-label="Estado da configuração">
@@ -188,6 +191,12 @@ function AdminPage() {
                 );
               })}
             </div>
+          </section>
+
+          <section id="admin-guests" className="admin-panel admin-placeholder-panel" style={{ marginTop: 20 }}>
+            <div className="admin-panel-heading compact"><div><div className="admin-eyebrow">RELACIONAMENTO</div><h2>Área de hóspedes</h2></div><Users size={20}/></div>
+            <p>Consulte os perfis cadastrados pelos próprios hóspedes. O acesso aos dados é restrito a administradores autorizados.</p>
+            <Link to="/admin/hospedes" className="admin-task-link" style={{ display: "inline-flex", width: "auto", gap: 8, marginTop: 12 }}>Abrir gestão de hóspedes <ChevronRight size={16}/></Link>
           </section>
 
           <section className="admin-lower-grid">
