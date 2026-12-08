@@ -15,9 +15,10 @@ security definer
 set search_path = ''
 as $function$
 begin
-  update public.profiles
-  set email = coalesce(new.email, '')
-  where id = new.id;
+  insert into public.profiles (id, email)
+  values (new.id, coalesce(new.email, ''))
+  on conflict (id) do update
+    set email = excluded.email;
   return new;
 end;
 $function$;
