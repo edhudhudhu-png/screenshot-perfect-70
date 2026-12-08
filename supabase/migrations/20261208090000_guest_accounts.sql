@@ -56,6 +56,24 @@ create trigger on_auth_user_created_guest
   after insert on auth.users
   for each row execute procedure public.handle_new_guest();
 
+create or replace function public.sync_guest_email()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  update public.profiles set email = coalesce(new.email, '') where id = new.id;
+  return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_email_updated on auth.users;
+create trigger on_auth_user_email_updated
+  after update of email on auth.users
+  for each row when (old.email is distinct from new.email)
+  execute procedure public.sync_guest_email();
+
 create or replace function public.set_profile_updated_at()
 returns trigger
 language plpgsql
@@ -73,6 +91,10 @@ create trigger set_profiles_updated_at
 
 alter table public.profiles enable row level security;
 alter table public.user_roles enable row level security;
+
+-- Guests may edit only their name and phone; email follows the authenticated account.
+revoke update on public.profiles from authenticated;
+grant update (full_name, phone) on public.profiles to authenticated;
 
 drop policy if exists "Guests read own profile or admins read all" on public.profiles;
 create policy "Guests read own profile or admins read all"
