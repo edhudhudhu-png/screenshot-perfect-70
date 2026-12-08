@@ -30,7 +30,7 @@ function AdminGuestsPage() {
       }
       const [{ data, error: listError }, { data: staff, error: staffError }] = await Promise.all([
         supabase.from('profiles').select('id, full_name, email, phone, created_at').order('created_at', { ascending: false }),
-        supabase.from('network_staff').select('user_id').eq('is_active', true),
+        supabase.from('network_staff').select('user_id'),
       ]);
       if (listError) throw listError;
       if (staffError) throw staffError;
