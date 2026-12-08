@@ -42,6 +42,28 @@ async function extractFrames(buffer: ArrayBuffer): Promise<Frame[]> {
   }));
 }
 
+// Onde a porta fica em cada momento da sequência: 0 = borda esquerda do frame, 1 = borda direita.
+const FOCUS_TRACK: Array<[number, number]> = [
+  [0, 0.62],
+  [0.2, 0.66],
+  [0.32, 0.7],
+  [0.45, 0.62],
+  [0.6, 0.5],
+  [1, 0.5],
+];
+
+function focusFor(progress: number) {
+  for (let index = 1; index < FOCUS_TRACK.length; index += 1) {
+    const [at, x] = FOCUS_TRACK[index]!;
+    if (progress <= at) {
+      const [previousAt, previousX] = FOCUS_TRACK[index - 1]!;
+      const span = at - previousAt || 1;
+      return previousX + (x - previousX) * ((progress - previousAt) / span);
+    }
+  }
+  return FOCUS_TRACK[FOCUS_TRACK.length - 1]![1];
+}
+
 export function ScrollFrameSequence() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -61,7 +83,7 @@ export function ScrollFrameSequence() {
       return;
     }
 
-    const draw = (image: HTMLImageElement) => {
+    const draw = (image: HTMLImageElement, index: number, total: number) => {
       const rect = canvas.getBoundingClientRect();
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.max(1, Math.round(rect.width * ratio));
@@ -73,8 +95,13 @@ export function ScrollFrameSequence() {
       const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
       const drawWidth = image.naturalWidth * scale;
       const drawHeight = image.naturalHeight * scale;
+      // Em telas estreitas o recorte mostra só uma faixa do frame: seguimos a porta para ela ficar no meio.
+      const visible = width / drawWidth;
+      const focus = visible < 0.6 ? focusFor(total > 1 ? index / (total - 1) : 0) : 0.5;
+      const offsetX = Math.max(width - drawWidth, Math.min(0, width / 2 - focus * drawWidth));
+      const offsetY = (height - drawHeight) / 2;
       context.clearRect(0, 0, width, height);
-      context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+      context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
     };
 
     const load = async () => {
@@ -121,14 +148,14 @@ export function ScrollFrameSequence() {
       };
       const render = () => {
         const index = Math.max(0, Math.min(frames.length - 1, Math.round(currentFrame)));
-        loadImage(index).then(image => { if (!cancelled && index === Math.round(currentFrame)) draw(image); }).catch(error => console.error(error));
+        loadImage(index).then(image => { if (!cancelled && index === Math.round(currentFrame)) draw(image, index, frames.length); }).catch(error => console.error(error));
         for (let ahead = 1; ahead <= 3; ahead += 1) {
           if (index + ahead < frames.length) loadImage(index + ahead).catch(() => undefined);
         }
       };
 
       canvas.hidden = false;
-      await loadImage(0).then(draw);
+      await loadImage(0).then(image => draw(image, 0, frames.length));
       for (let index = 1; index < Math.min(5, frames.length); index += 1) loadImage(index).catch(() => undefined);
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
