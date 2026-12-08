@@ -51,3 +51,15 @@ No painel Supabase, configure a URL do site e as URLs de redirecionamento para `
 - O histórico só consulta reservas pertencentes à conta autenticada.
 - As avaliações só podem ser enviadas para estadias concluídas e entram como pendentes de moderação.
 - O cadastro não cria reservas ou avaliações fictícias.
+
+## Verificação antes de integrar
+
+Como o cliente Supabase foi adicionado ao projeto, execute na raiz do repositório para atualizar o lockfile e validar a aplicação:
+
+```bash
+bun install
+bun run lint
+bun run build
+```
+
+Faça a integração somente depois de revisar os resultados e validar cadastro, confirmação de e-mail, login, recuperação de senha e envio de avaliação no ambiente de prévia.
