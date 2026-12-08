@@ -601,3 +601,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .guest-admin-empty { min-height: 160px; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--admin-muted); text-align: center; font-size: 13px; }
 .guest-admin-empty strong { color: var(--admin-ink); font-weight: 500; }
 @media (max-width: 700px) { .guest-account-page { padding: 24px 15px 40px; } .guest-account-card { padding: 35px 23px; } .guest-account-card h1 { font-size: 34px; } .guest-admin-toolbar { align-items: stretch; flex-direction: column; } .guest-admin-toolbar label { width: 100%; } .guest-admin-list time { font-size: 13px; } }
+
+.account-header-link { color: inherit; font-size: 11px; white-space: nowrap; opacity: .9; transition: color .2s; }
+.account-header-link:hover { color: var(--gold); }
+@media (max-width: 700px) { .account-header-link { font-size: 10px; } .header-actions { gap: 12px; } }
