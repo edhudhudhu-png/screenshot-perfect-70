@@ -18,6 +18,7 @@ function GuestAccountPage() {
   const [profile, setProfile] = useState({ full_name: '', phone: '' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -42,6 +43,7 @@ function GuestAccountPage() {
     setBusy(true); setError(''); setMessage('');
     try {
       if (mode === 'register') {
+        if (password !== passwordConfirm) throw new Error('As senhas não coincidem.');
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -107,6 +109,7 @@ function GuestAccountPage() {
               </>}
               <label>E-mail<div className="guest-input-wrap"><Mail size={17}/><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com"/></div></label>
               {mode !== 'recovery' && <label>Senha<div className="guest-input-wrap"><LockKeyhole size={17}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} placeholder="Mínimo de 8 caracteres"/><button type="button" className="guest-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>}
+              {mode === 'register' && <label>Confirmar senha<div className="guest-input-wrap"><LockKeyhole size={17}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} autoComplete="new-password" placeholder="Digite a senha novamente"/></div></label>}
               {mode === 'login' && <button type="button" className="guest-text-button guest-forgot" onClick={() => { setMode('recovery'); setError(''); setMessage(''); }}>Esqueceu sua senha?</button>}
               <button className="guest-primary-button" disabled={busy}>{busy ? 'Aguarde...' : mode === 'register' ? 'Criar minha conta' : mode === 'recovery' ? 'Enviar link de recuperação' : 'Entrar na minha conta'} <ArrowRight size={16}/></button>
             </form>
