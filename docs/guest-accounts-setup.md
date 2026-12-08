@@ -1,42 +1,46 @@
 # Configuração do sistema de hóspedes
 
-O módulo de contas utiliza Supabase Auth e a base de dados Supabase associada ao projeto Lovable.
+O módulo utiliza o projeto Supabase já associado à Vila Lamour e reaproveita o modelo existente: `profiles`, `guests`, `guest_private_details`, `reservations`, `reservation_guests` e `reviews`.
 
-## Variáveis de ambiente
+## Conexão
 
-Configure no ambiente de desenvolvimento e hospedagem:
+O cliente utiliza o projeto Supabase Vila Lamour por padrão. Para ambientes alternativos, configure:
 
 - `VITE_SUPABASE_URL`: URL do projeto Supabase.
-- `VITE_SUPABASE_ANON_KEY`: chave pública/anon do projeto.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: chave pública do projeto (preferencial).
+- `VITE_SUPABASE_ANON_KEY`: compatibilidade com ambientes que ainda usam a chave anon.
 
-A chave anon é destinada ao cliente e não substitui as políticas RLS. Nunca coloque uma chave service-role no frontend.
+A chave publishable/anon é própria para uso no navegador. Nunca coloque uma chave `service_role` ou secret no frontend. A segurança dos dados depende das políticas RLS do banco.
 
 ## Banco de dados
 
-Aplique a migração `supabase/migrations/20261208090000_guest_accounts.sql` no banco associado ao projeto.
+A migração `supabase/migrations/20261208150000_guest_account_network_access.sql` adiciona as permissões de leitura para a área administrativa, sem recriar tabelas existentes nem substituir os triggers de perfil do projeto.
 
-O cadastro cria automaticamente um perfil por meio de trigger em `auth.users`. As políticas RLS permitem que cada hóspede consulte e edite apenas seu próprio perfil. A leitura administrativa é limitada a usuários com a função `admin`.
+No primeiro acesso autenticado, a área Minha Conta cria o registro de hóspede associado ao perfil e mantém os dados privados de contato em `guest_private_details`. O histórico é carregado das reservas vinculadas em `reservation_guests`; as avaliações são gravadas em `reviews` e entram como pendentes para moderação.
 
-## Primeiro administrador
+## Primeiro administrador da rede
 
-1. Crie a conta que será usada pela equipe administrativa em `/minha-conta`.
-2. Confirme o e-mail, se a confirmação estiver habilitada.
-3. No SQL Editor do projeto, atribua a função administrativa ao usuário confirmado:
+1. Crie a conta da pessoa responsável em `/minha-conta` e confirme o e-mail.
+2. No SQL Editor do projeto, associe o usuário ao papel de proprietário da rede. Substitua o e-mail pelo endereço real autorizado:
 
 ```sql
-insert into public.user_roles (user_id, role)
-select id, 'admin'
-from auth.users
-where email = 'admin@seudominio.com'
-on conflict (user_id, role) do nothing;
+insert into public.network_staff (user_id, role_id, is_active)
+select u.id, r.id, true
+from auth.users u
+join public.network_roles r on r.role_code = 'network_owner'
+where u.email = 'admin@seudominio.com'
+on conflict (user_id, role_id) do nothing;
 ```
 
-Substitua o e-mail de exemplo pelo endereço real da pessoa autorizada. Não crie uma tela pública de atribuição de função.
+O papel `network_owner` já possui as permissões de leitura de hóspedes e dados pessoais. Não crie uma tela pública para atribuir permissões.
 
 ## Autenticação por e-mail
 
-No painel de autenticação do projeto, configure a URL do site e a URL de redirecionamento `/minha-conta` para os ambientes usados. Configure também o provedor de e-mail antes de disponibilizar cadastro e recuperação de senha.
+No painel Supabase, configure a URL do site e as URLs de redirecionamento para `/minha-conta` em cada ambiente utilizado. Configure também o provedor de e-mail antes de disponibilizar cadastro e recuperação de senha.
 
-## Escopo desta etapa
+## Privacidade e segurança
 
-Esta entrega inclui cadastro, login, recuperação de senha por e-mail, edição de perfil e listagem administrativa de perfis. O histórico de hospedagens e avaliações permanece para a próxima etapa, quando o motor de reservas e o fluxo de estadias estiverem definidos. Nenhuma hospedagem ou avaliação fictícia é criada.
+- Cada hóspede acessa e altera apenas seu próprio perfil.
+- E-mail e telefone ficam em `guest_private_details`, com política separada de acesso a dados pessoais.
+- A gestão administrativa depende das permissões existentes `guests.read` e `guests.pii.read`.
+- O cadastro não cria reservas ou avaliações fictícias.
