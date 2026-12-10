@@ -188,8 +188,8 @@ export function ScrollFrameSequence() {
             scrollTrigger: {
               trigger: scene,
               start: 'top top',
-              end: 'top+=55% top',
-              scrub: 0.35,
+              end: '+=100',
+              scrub: 0.15,
               invalidateOnRefresh: true,
             },
           })
