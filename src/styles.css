@@ -672,14 +672,43 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   min-height: 62px;
   padding: 9px 10px 9px 27px;
   overflow: hidden;
+  border: 1px solid oklch(0.97 0.025 84 / 24%);
   border-radius: 999px;
-  color: oklch(0.96 0.018 83);
-  background: oklch(0.18 0.018 65 / 62%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: inset 0 1px 1px oklch(0.97 0.02 83 / 22%), inset 0 -1px 1px oklch(0.08 0.015 65 / 35%);
+  color: oklch(0.98 0.012 83);
+  background:
+    linear-gradient(145deg, oklch(0.98 0.025 84 / 15%), transparent 42%),
+    linear-gradient(315deg, oklch(0.78 0.07 78 / 9%), transparent 55%),
+    oklch(0.28 0.025 65 / 30%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%) brightness(1.12);
+  backdrop-filter: blur(30px) saturate(190%) brightness(1.12);
+  box-shadow:
+    inset 0 1px 1px oklch(0.99 0.02 84 / 38%),
+    inset 0 -1px 1px oklch(0.08 0.015 65 / 20%),
+    inset 1px 0 1px oklch(0.97 0.025 84 / 10%),
+    0 8px 24px -16px oklch(0.04 0.01 60 / 75%);
   text-decoration: none;
-  transition: transform .2s ease, color .45s ease;
+  transition: transform .2s ease, color .45s ease, background .45s ease, box-shadow .45s ease;
+}
+
+.hero-cta::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 1px 1px auto;
+  height: 48%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, oklch(0.99 0.02 84 / 17%), transparent);
+  pointer-events: none;
+}
+
+.hero-cta::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 18px oklch(0.97 0.025 84 / 7%);
+  pointer-events: none;
 }
 
 .hero-cta:focus-visible {
@@ -769,7 +798,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   border: 1px solid oklch(0.84 0.075 84 / 32%);
   border-radius: 50%;
   color: oklch(0.84 0.075 84);
-  background: oklch(0.84 0.075 84 / 12%);
+  background: oklch(0.97 0.035 84 / 13%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 1px oklch(0.99 0.02 84 / 22%);
   transition: background .5s, border-color .5s, color .5s;
 }
 
