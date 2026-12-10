@@ -176,12 +176,32 @@ export function ScrollFrameSequence() {
         },
       });
 
+      // O conteúdo do hero sai cedo; a sequência cinematográfica continua sozinha.
+      const heroContent = scene.querySelector<HTMLElement>('.hero-content');
+      const heroBottom = scene.querySelector<HTMLElement>('.hero-bottom');
+      const fadeTargets = [heroContent, heroBottom].filter((element): element is HTMLElement => Boolean(element));
+      const fadeTween = fadeTargets.length
+        ? gsap.to(fadeTargets, {
+            autoAlpha: 0,
+            y: -42,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: scene,
+              start: 'top top',
+              end: 'top+=55% top',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          })
+        : null;
+
       const resize = () => { render(); ScrollTrigger.refresh(); };
       window.addEventListener('resize', resize, { passive: true });
       cleanup = () => {
         window.removeEventListener('resize', resize);
         ScrollTrigger.getAll().filter(trigger => trigger.trigger === scene).forEach(trigger => trigger.kill());
         tween.kill();
+        fadeTween?.kill();
       };
       ScrollTrigger.refresh();
     };
