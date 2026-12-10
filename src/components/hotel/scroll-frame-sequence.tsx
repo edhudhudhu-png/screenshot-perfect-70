@@ -171,7 +171,7 @@ export function ScrollFrameSequence() {
           trigger: scene,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.65,
+          scrub: 0.8,
           invalidateOnRefresh: true,
         },
       });
