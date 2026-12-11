@@ -218,5 +218,5 @@ export function ScrollFrameSequence() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="hero-frame-canvas" aria-label="Animação cinematográfica da câmera entrando no quarto do hotel" hidden />;
+  return <canvas ref={canvasRef} className="hero-frame-canvas" aria-label="Animação cinematográfica da câmera entrando no quarto do hotel" />;
 }
