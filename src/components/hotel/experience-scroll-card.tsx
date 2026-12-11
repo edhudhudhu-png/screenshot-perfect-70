@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { experiences } from '@/lib/hotel-content';
@@ -143,7 +143,7 @@ export function ExperienceScrollCard() {
     window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + distance * positions[index], behavior: 'smooth' });
   };
 
-  const handleCardMove = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleCardMove = (event: MouseEvent<HTMLDivElement>) => {
     const wrapper = mouseTiltRef.current;
     if (!wrapper || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = wrapper.getBoundingClientRect();
