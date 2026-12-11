@@ -4,10 +4,10 @@ import { ArrowUpRight } from 'lucide-react';
 import { experiences } from '@/lib/hotel-content';
 
 const stories = [
-  { eyebrow: '01 · Bem-estar', description: 'Uma pausa para cuidar de você, no seu próprio ritmo. Ambientes acolhedores, água cristalina e tranquilidade para renovar as energias.', tags: ['Piscina e relaxamento', 'Conforto exclusivo'] },
-  { eyebrow: '02 · Sabores', description: 'Sabores que convidam a permanecer à mesa. Ingredientes selecionados, café da manhã artesanal e experiências gastronômicas para aproveitar sem pressa.', tags: ['Café da manhã', 'Gastronomia local'] },
-  { eyebrow: '03 · Conexão', description: 'A beleza de estar presente, perto do essencial. Descubra paisagens inspiradoras, respire fundo e deixe a natureza ditar o ritmo.', tags: ['Paisagens naturais', 'Tempo ao ar livre'] },
-  { eyebrow: '04 · Exclusividade', description: 'Tempo de qualidade para o que realmente importa. Celebre datas especiais ou simplesmente aproveite a companhia de quem você ama.', tags: ['Momentos a dois', 'Experiências únicas'] },
+  { eyebrow: '01 · Bem-estar', description: 'Permita-se desacelerar. Ambientes acolhedores, água cristalina e o verde ao redor criam o cenário ideal para deixar a rotina de lado, respirar com calma e renovar as energias.', tags: ['Piscina e relaxamento', 'Conforto exclusivo'] },
+  { eyebrow: '02 · Sabores', description: 'Cada refeição merece ser apreciada. Descubra combinações especiais, ingredientes selecionados e momentos à mesa que transformam uma boa estadia em uma lembrança ainda mais gostosa.', tags: ['Café da manhã', 'Gastronomia local'] },
+  { eyebrow: '03 · Conexão', description: 'Redescubra o prazer das coisas simples. Contemple a paisagem, aproveite o ar livre e sinta a tranquilidade de estar em um lugar onde a natureza convida você a viver o presente.', tags: ['Paisagens naturais', 'Tempo ao ar livre'] },
+  { eyebrow: '04 · Exclusividade', description: 'Há momentos que merecem ser vividos sem pressa. Surpreenda alguém especial, celebre uma data importante ou simplesmente aproveite a companhia de quem faz tudo valer a pena.', tags: ['Momentos a dois', 'Experiências únicas'] },
 ];
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
