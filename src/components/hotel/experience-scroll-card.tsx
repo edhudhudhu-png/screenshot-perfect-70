@@ -21,8 +21,6 @@ export function ExperienceScrollCard() {
   const imageRef = useRef<HTMLImageElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLSpanElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
   const floorRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -121,7 +119,6 @@ export function ExperienceScrollCard() {
 
       const stage = progress < 0.20 ? 0 : progress < 0.52 ? 1 : progress < 0.82 ? 2 : 3;
       setStory(stage);
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${(stage + 1) / 4})`;
     };
 
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -212,11 +209,9 @@ export function ExperienceScrollCard() {
           {textPanel('right')}
         </div>
         <div className="experience-scroll-footer">
-          <span ref={counterRef}>Etapa 01 de 04 — Descanso e bem-estar</span>
           <nav className="experience-step-nav" aria-label="Navegar pelas experiências">
             {experiences.map((item, index) => <button key={item.title} type="button" aria-label={item.title} aria-current={active === index ? 'step' : undefined} className={active === index ? 'is-active' : ''} onClick={() => goToStage(index)} />)}
           </nav>
-          <div className="experience-progress-track"><div ref={progressRef} className="experience-progress-fill" /></div>
         </div>
       </div>
     </section>
