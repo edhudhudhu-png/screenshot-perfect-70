@@ -1150,27 +1150,27 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   position: relative;
   z-index: 5;
   max-width: 1320px;
-  margin: -54px auto 0;
-  padding: 0 5.5% 96px;
+  margin: 0 auto;
+  padding: 64px 5.5% 96px;
 }
 .destination-booking-heading {
   max-width: 580px;
   margin: 0 auto 27px;
   text-align: center;
 }
-.destination-booking-heading .eyebrow { justify-content: center; color: oklch(0.82 0.075 83); letter-spacing: .24em; }
+.destination-booking-heading .eyebrow { justify-content: center; color: #8e754e; letter-spacing: .24em; }
 .destination-booking-heading .eyebrow::before { display: none; }
 .destination-booking-heading h2 {
   margin-top: 12px;
-  color: #f5efe6;
+  color: #243b32;
   font-family: var(--font-display);
   font-size: clamp(32px, 4vw, 47px);
   font-weight: 400;
   line-height: 1.05;
 }
-.destination-booking-heading p {
+ .destination-booking-heading p {
   margin-top: 10px;
-  color: oklch(0.83 0.018 80 / 76%);
+  color: #756f65;
   font-family: var(--font-sans);
   font-size: 12px;
   line-height: 1.7;
@@ -1307,7 +1307,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .stay-counter-controls output { min-width: 12px; color: #f5efe6; font-family: var(--font-sans); font-size: 12px; text-align: center; }
 @keyframes stay-popover-in { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 900px) {
-  .destination-booking-section { margin-top: -35px; padding: 0 5% 72px; }
+  .destination-booking-section { margin-top: 0; padding: 48px 5% 72px; }
   .destination-booking-section .stay-search { grid-template-columns: 1fr 1fr; gap: 5px; border-radius: 22px; padding: 13px; }
   .destination-booking-section .search-field { min-height: 68px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid oklch(0.82 0.075 83 / 17%); }
   .destination-booking-section .search-field:first-child { padding-left: 12px; }
@@ -1315,7 +1315,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .destination-booking-section .stay-search > .hotel-button { grid-column: 1 / -1; margin: 8px 0 0; width: 100%; }
 }
 @media (max-width: 520px) {
-  .destination-booking-section { margin-top: -18px; padding: 0 5% 58px; }
+  .destination-booking-section { margin-top: 0; padding: 38px 5% 58px; }
   .destination-booking-heading { margin-bottom: 20px; }
   .destination-booking-heading h2 { font-size: 34px; }
   .destination-booking-section .stay-search { grid-template-columns: 1fr; padding: 12px; }
@@ -1436,3 +1436,11 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .hero-scroll-scene:has(.hero-frame-canvas) { height: 315svh; }
 .hero .hero-image { display: none !important; }
 .hero-frame-canvas { background: #171410; }
+
+/* Clear keyboard focus styling for header navigation without losing accessibility. */
+.desktop-nav a:focus-visible,
+.mobile-nav a:focus-visible {
+  outline: 1px solid #e5c697;
+  outline-offset: 6px;
+  border-radius: 2px;
+}
