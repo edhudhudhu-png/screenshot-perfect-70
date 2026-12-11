@@ -1540,3 +1540,54 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .experience-story-copy { position: relative; top: auto; bottom: auto; left: auto; right: auto; width: 100%; transform: none; opacity: 1; }
   .experience-story-copy.is-hidden { display: none; }
 }
+
+
+/* Refinement: cinematic 3D card motion inspired by the supplied reference. */
+.experience-scroll-section { height: 680vh; min-height: 4200px; }
+.experience-card-mouse-tilt { position: relative; transform-style: preserve-3d; transition: transform .16s cubic-bezier(.23,1,.32,1); will-change: transform; }
+.experience-card-3d { transform-style: preserve-3d; }
+.experience-card-edge {
+  transform: translateZ(-13px);
+  border: 1px solid oklch(0.78 0.09 83 / 72%);
+  background: linear-gradient(135deg, #a98a5c 0%, #30291f 48%, #b18d5c 100%);
+  box-shadow:
+    0 40px 80px -15px #000e,
+    0 18px 40px -10px oklch(0.78 0.09 83 / 24%),
+    0 0 0 3px #33291d,
+    0 0 0 6px #8b7049;
+}
+.experience-card-front { overflow: hidden; }
+.experience-card-image img { transition: opacity .28s ease, transform 1s cubic-bezier(.22,1,.36,1); }
+.experience-card-image:hover img { transform: scale(1.045); }
+.experience-card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--pointer-x, 50%) var(--pointer-y, 50%), #fff3 0%, #e2bd8b18 34%, transparent 70%);
+  mix-blend-mode: screen;
+  transition: opacity .25s ease;
+}
+.experience-card-mouse-tilt:hover .experience-card-glare { opacity: 1; }
+.experience-card-sheen { transition: background-position .08s linear; }
+.experience-card-floor { transition: transform .2s ease-out; }
+.experience-story-copy { will-change: transform, opacity; }
+.experience-step-nav button:focus-visible {
+  outline: 1px solid #f3d5a5;
+  outline-offset: 6px;
+}
+@media (max-width: 900px) {
+  .experience-scroll-section { height: 470vh; min-height: 2500px; }
+  .experience-card-mouse-tilt { width: 100%; }
+}
+@media (max-width: 520px) {
+  .experience-scroll-section { height: 440vh; min-height: 2380px; }
+  .experience-scroll-sticky { min-height: 100svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience-scroll-section { height: auto; min-height: 0; }
+  .experience-card-mouse-tilt { transition: none; }
+  .experience-card-image img { transition: none; }
+  .experience-card-glare, .experience-card-sheen { display: none; }
+}
