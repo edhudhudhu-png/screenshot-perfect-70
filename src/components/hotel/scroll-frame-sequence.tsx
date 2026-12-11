@@ -20,7 +20,7 @@ function extractFrames(buffer: ArrayBuffer): Frame[] {
     const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
     const dataStart = nameStart + nameLength + extraLength;
     const dataEnd = dataStart + compressedSize;
-    const match = name.match(/frame_(\\d+)\\.jpe?g$/i);
+    const match = name.match(/frame_(\d+)\.jpe?g$/i);
 
     if (match && dataEnd <= view.byteLength) {
       frames.push({ number: Number(match[1]), compressed: bytes.slice(dataStart, dataEnd), method });
