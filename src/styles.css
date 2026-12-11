@@ -1444,3 +1444,214 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   outline-offset: 6px;
   border-radius: 2px;
 }
+
+
+/* Vila Lamour — scroll-led 3D experience card */
+.experience-story-section { overflow: clip; }
+.experience-story-heading { margin-bottom: 48px; }
+.experience-story-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+  align-items: start;
+  gap: clamp(42px, 7vw, 110px);
+}
+.experience-card-column { min-width: 0; }
+.experience-card-sticky {
+  position: sticky;
+  top: 14vh;
+  padding: 4vh 0 7vh;
+}
+.experience-card-stage {
+  position: relative;
+  width: 100%;
+  max-width: 590px;
+  margin: 0 auto;
+  perspective: 1800px;
+}
+.experience-3d-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(229, 198, 151, .5);
+  border-radius: 28px;
+  background: linear-gradient(155deg, #1c211d 0%, #101512 65%, #242017 100%);
+  box-shadow: -22px 34px 70px rgba(0,0,0,.34), 0 18px 48px rgba(229,198,151,.12), inset 0 1px rgba(255,255,255,.16);
+  transform-style: preserve-3d;
+  animation: experience-card-flip-in .82s cubic-bezier(.2,.8,.2,1) both;
+  will-change: transform, opacity;
+}
+@keyframes experience-card-flip-in {
+  0% { opacity: .45; transform: rotateY(-78deg) rotateX(5deg) scale(.94); }
+  65% { opacity: 1; transform: rotateY(9deg) rotateX(1deg) scale(1.01); }
+  100% { transform: rotateY(0) rotateX(0) scale(1); }
+}
+.experience-card-photo {
+  position: relative;
+  height: clamp(230px, 30vw, 350px);
+  overflow: hidden;
+  transform: translateZ(1px);
+}
+.experience-card-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8,12,9,.4), transparent 36%, rgba(8,12,9,.18));
+  pointer-events: none;
+}
+.experience-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 1.2s cubic-bezier(.22,1,.36,1);
+}
+.experience-3d-card:hover .experience-card-photo img { transform: scale(1.045); }
+.experience-card-location, .experience-card-index {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  color: #f7f0e5;
+  font: 600 9px/1 var(--font-sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.experience-card-location { left: 24px; }
+.experience-card-location span { color: #e5c697; margin-right: 7px; }
+.experience-card-index { right: 24px; color: rgba(255,248,235,.8); }
+.experience-card-info {
+  position: relative;
+  min-height: 220px;
+  padding: 27px 34px 31px;
+  color: #f4eee3;
+  border-top: 1px solid rgba(229,198,151,.22);
+  background: linear-gradient(145deg, #1d2922, #111813 72%, #211d15);
+}
+.experience-card-kicker {
+  color: #d8bd8f;
+  font: 600 9px/1.4 var(--font-sans);
+  letter-spacing: .22em;
+}
+.experience-card-info h3 {
+  margin-top: 13px;
+  font: 400 clamp(31px, 3.4vw, 43px)/.98 var(--font-display);
+  letter-spacing: -.025em;
+}
+.experience-card-info p {
+  margin-top: 9px;
+  color: rgba(244,238,227,.68);
+  font: italic 17px/1.3 var(--font-display);
+}
+.experience-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  color: #e5c697;
+  font: 600 9px/1 var(--font-sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: gap .3s ease, color .3s ease;
+}
+.experience-card-link:hover { gap: 15px; color: #fff4df; }
+.experience-card-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 25%, rgba(255,248,235,.08) 48%, transparent 66%);
+  transform: translateX(-120%);
+  animation: experience-card-sheen 1.2s .2s ease-out both;
+}
+@keyframes experience-card-sheen { to { transform: translateX(120%); } }
+.experience-card-floor {
+  width: 76%;
+  height: 35px;
+  margin: 20px auto 0;
+  border-radius: 50%;
+  background: rgba(229,198,151,.2);
+  filter: blur(22px);
+}
+.experience-card-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 22px auto 0;
+}
+.experience-card-progress span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: rgba(229,198,151,.28);
+  transition: width .45s ease, background .45s ease;
+}
+.experience-card-progress span.is-active { width: 48px; background: #e5c697; }
+.experience-story-steps { min-width: 0; }
+.experience-story-step {
+  min-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8vh 0;
+  opacity: .36;
+  transition: opacity .55s ease;
+}
+.experience-story-step.is-active { opacity: 1; }
+.experience-story-number {
+  color: #d9bd8c;
+  font: 600 9px/1 var(--font-sans);
+  letter-spacing: .2em;
+}
+.experience-story-step h3 {
+  max-width: 470px;
+  margin-top: 22px;
+  color: #f5efe6;
+  font: 400 clamp(38px, 4.2vw, 58px)/.98 var(--font-display);
+  letter-spacing: -.025em;
+}
+.experience-story-lead {
+  max-width: 390px;
+  margin-top: 22px;
+  color: #e5c697;
+  font: italic 23px/1.3 var(--font-display);
+}
+.experience-story-copy {
+  max-width: 410px;
+  margin-top: 18px;
+  color: rgba(245,239,230,.72);
+  font: 400 13px/2 var(--font-sans);
+}
+.experience-story-rule {
+  display: block;
+  width: 58px;
+  height: 1px;
+  margin-top: 30px;
+  background: rgba(229,198,151,.65);
+  transition: width .6s ease;
+}
+.experience-story-step.is-active .experience-story-rule { width: 108px; }
+.experience-story-note { margin-top: 12px; color: rgba(245,239,230,.5); }
+@media (max-width: 900px) {
+  .experience-story-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 32px; }
+  .experience-card-sticky { top: 12vh; }
+  .experience-card-info { padding: 23px 25px 27px; min-height: 205px; }
+  .experience-story-step { min-height: 70vh; }
+}
+@media (max-width: 700px) {
+  .experience-story-heading { margin-bottom: 26px; }
+  .experience-story-layout { display: flex; flex-direction: column; gap: 0; }
+  .experience-card-column { width: 100%; }
+  .experience-card-sticky { position: relative; top: auto; padding: 0 0 18px; }
+  .experience-card-stage { max-width: 100%; }
+  .experience-card-photo { height: 235px; }
+  .experience-card-info { min-height: 190px; padding: 22px 23px 25px; }
+  .experience-card-info h3 { font-size: 34px; }
+  .experience-card-floor { margin-top: 13px; }
+  .experience-story-steps { width: 100%; }
+  .experience-story-step { min-height: 48vh; padding: 48px 0; justify-content: center; }
+  .experience-story-step h3 { font-size: 42px; }
+  .experience-story-copy { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience-3d-card, .experience-card-sheen { animation: none !important; }
+  .experience-story-step, .experience-card-progress span { transition: none !important; }
+}
