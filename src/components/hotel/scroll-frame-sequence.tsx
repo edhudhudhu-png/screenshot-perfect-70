@@ -81,10 +81,6 @@ export function ScrollFrameSequence() {
     if (!context) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      canvas.hidden = false;
-      return;
-    }
 
     const draw = (image: HTMLImageElement, index: number, total: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -160,6 +156,7 @@ export function ScrollFrameSequence() {
       };
 
       await loadImage(0).then(image => draw(image, 0, frames.length));
+      if (reducedMotion) return;
       for (let index = 1; index < Math.min(3, frames.length); index += 1) loadImage(index).catch(() => undefined);
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
