@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
 
-type Frame = { name: string; blob: Blob };
+type Frame = { name: string; compressed: Uint8Array; method: number };
 
-async function extractFrames(buffer: ArrayBuffer): Promise<Frame[]> {
+function extractFrames(buffer: ArrayBuffer): Frame[] {
   const view = new DataView(buffer);
   const bytes = new Uint8Array(buffer);
   const decoder = new TextDecoder();
-  const frames: { number: number; blob: Blob }[] = [];
+  const frames: { number: number; compressed: Uint8Array; method: number }[] = [];
   let offset = 0;
 
+  // Lê somente o índice do ZIP. A descompactação acontece sob demanda,
+  // começando pelo primeiro frame, sem bloquear a inicialização da cena.
   while (offset + 30 < view.byteLength && view.getUint32(offset, true) === 0x04034b50) {
     const method = view.getUint16(offset + 8, true);
     const compressedSize = view.getUint32(offset + 18, true);
@@ -18,19 +20,10 @@ async function extractFrames(buffer: ArrayBuffer): Promise<Frame[]> {
     const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
     const dataStart = nameStart + nameLength + extraLength;
     const dataEnd = dataStart + compressedSize;
-    const match = name.match(/frame_(\d+)\.jpe?g$/i);
+    const match = name.match(/frame_(\\d+)\\.jpe?g$/i);
 
     if (match && dataEnd <= view.byteLength) {
-      const compressed = bytes.slice(dataStart, dataEnd);
-      let imageBytes: BlobPart = compressed.buffer as ArrayBuffer;
-      if (method === 8) {
-        if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador não oferece suporte à descompactação dos frames.');
-        const stream = new Blob([compressed.buffer as ArrayBuffer]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        imageBytes = await new Response(stream).arrayBuffer();
-      } else if (method !== 0) {
-        throw new Error(`Método de compactação não suportado: ${method}`);
-      }
-      frames.push({ number: Number(match[1]), blob: new Blob([imageBytes], { type: 'image/jpeg' }) });
+      frames.push({ number: Number(match[1]), compressed: bytes.slice(dataStart, dataEnd), method });
     }
 
     offset = dataEnd;
@@ -38,8 +31,18 @@ async function extractFrames(buffer: ArrayBuffer): Promise<Frame[]> {
 
   return frames.sort((a, b) => a.number - b.number).map((frame, index) => ({
     name: `frame_${String(index + 1).padStart(3, '0')}.jpg`,
-    blob: frame.blob,
+    compressed: frame.compressed,
+    method: frame.method,
   }));
+}
+
+async function decodeFrame(frame: Frame): Promise<Blob> {
+  if (frame.method === 0) return new Blob([frame.compressed], { type: 'image/jpeg' });
+  if (frame.method !== 8 || typeof DecompressionStream === 'undefined') {
+    throw new Error('Não foi possível descompactar um frame neste navegador.');
+  }
+  const stream = new Blob([frame.compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Blob([await new Response(stream).arrayBuffer()], { type: 'image/jpeg' });
 }
 
 // Onde a porta fica em cada momento da sequência: 0 = borda esquerda do frame, 1 = borda direita.
@@ -107,7 +110,7 @@ export function ScrollFrameSequence() {
     const load = async () => {
       const response = await fetch('/Camera_moving_through_hotel_door_c59c9e6e_frames.zip');
       if (!response.ok) throw new Error('Não foi possível carregar a sequência de frames.');
-      const frames = await extractFrames(await response.arrayBuffer());
+      const frames = extractFrames(await response.arrayBuffer());
       if (!frames.length) throw new Error('Nenhum frame foi encontrado no arquivo ZIP.');
 
       if (cancelled) return;
@@ -127,7 +130,8 @@ export function ScrollFrameSequence() {
         const frame = frames[index];
         if (!frame) return Promise.reject(new Error('Frame inexistente.'));
         const promise = new Promise<HTMLImageElement>((resolve, reject) => {
-          const url = URL.createObjectURL(frame.blob);
+          decodeFrame(frame).then(blob => {
+          const url = URL.createObjectURL(blob);
           const image = new Image();
           image.onload = () => {
             URL.revokeObjectURL(url);
@@ -142,6 +146,7 @@ export function ScrollFrameSequence() {
             reject(new Error('Falha ao decodificar um frame da animação.'));
           };
           image.src = url;
+          }).catch(reject);
         });
         pendingImages.set(index, promise);
         return promise;
@@ -156,7 +161,7 @@ export function ScrollFrameSequence() {
 
       canvas.hidden = false;
       await loadImage(0).then(image => draw(image, 0, frames.length));
-      for (let index = 1; index < Math.min(5, frames.length); index += 1) loadImage(index).catch(() => undefined);
+      for (let index = 1; index < Math.min(3, frames.length); index += 1) loadImage(index).catch(() => undefined);
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
