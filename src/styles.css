@@ -1146,3 +1146,184 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .header-hairline::after { animation: none; }
   .site-header, .header-brand-rule, .desktop-nav a, .header-reserve-button, .header-reserve-button::before { transition: none; }
 }
+
+
+/* Destination page — champagne glass booking search */
+.destination-booking-section {
+  position: relative;
+  z-index: 5;
+  max-width: 1320px;
+  margin: -54px auto 0;
+  padding: 0 5.5% 96px;
+}
+.destination-booking-heading {
+  max-width: 580px;
+  margin: 0 auto 27px;
+  text-align: center;
+}
+.destination-booking-heading .eyebrow { justify-content: center; color: oklch(0.82 0.075 83); letter-spacing: .24em; }
+.destination-booking-heading .eyebrow::before { display: none; }
+.destination-booking-heading h2 {
+  margin-top: 12px;
+  color: #f5efe6;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 47px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.destination-booking-heading p {
+  margin-top: 10px;
+  color: oklch(0.83 0.018 80 / 76%);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.destination-booking-section .stay-search {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1.1fr auto;
+  align-items: center;
+  gap: 0;
+  padding: 11px;
+  border: 1px solid oklch(0.82 0.075 83 / 35%);
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, oklch(0.98 0.025 84 / 12%), transparent 35%),
+    linear-gradient(315deg, oklch(0.78 0.07 78 / 7%), transparent 52%),
+    oklch(0.17 0.018 65 / 62%);
+  -webkit-backdrop-filter: blur(30px) saturate(185%) brightness(1.08);
+  backdrop-filter: blur(30px) saturate(185%) brightness(1.08);
+  box-shadow: inset 0 1px 1px oklch(0.99 0.02 84 / 24%), inset 0 -1px 1px oklch(0.08 0.015 65 / 25%), 0 24px 55px -30px #000;
+  animation: bookingReveal .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+.destination-booking-section .search-field {
+  position: relative;
+  min-height: 54px;
+  justify-content: center;
+  padding: 5px 19px;
+  border-right: 1px solid oklch(0.82 0.075 83 / 22%);
+}
+.destination-booking-section .search-field:first-child { padding-left: 18px; }
+.destination-booking-section .search-field label {
+  color: #e5c697;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+.destination-booking-section .search-field input,
+.destination-booking-section .stay-search-trigger {
+  width: 100%;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #f5efe6;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.destination-booking-section .stay-search-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.destination-booking-section .stay-search-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.destination-booking-section .stay-search-trigger svg { flex: 0 0 auto; color: #e5c697; transition: transform .3s ease; }
+.destination-booking-section .stay-search-trigger svg.is-rotated { transform: rotate(180deg); }
+.destination-booking-section .search-field input::-webkit-calendar-picker-indicator { filter: invert(83%) sepia(23%) saturate(480%) hue-rotate(354deg); opacity: .8; cursor: pointer; }
+.destination-booking-section .search-field input:disabled { opacity: .42; cursor: not-allowed; }
+.destination-booking-section .stay-search > .hotel-button {
+  min-height: 52px;
+  margin: 0 0 0 12px;
+  padding: 0 22px;
+  border: 1px solid oklch(0.95 0.045 83 / 70%);
+  border-radius: 999px;
+  color: #211a12;
+  background: linear-gradient(135deg, #ead2aa, #c8a268);
+  box-shadow: 0 9px 26px -12px oklch(0.82 0.075 83 / 75%), inset 0 1px 1px #fff9;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease, filter .4s ease;
+}
+.destination-booking-section .stay-search > .hotel-button:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 14px 32px -8px oklch(0.82 0.075 83 / 58%); }
+.stay-search-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 17px);
+  left: 10px;
+  width: min(320px, calc(100vw - 50px));
+  padding: 13px;
+  border: 1px solid oklch(0.82 0.075 83 / 32%);
+  border-radius: 18px;
+  color: #f5efe6;
+  background: oklch(0.15 0.018 65 / 96%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: 0 25px 55px -20px #000;
+  animation: stay-popover-in .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+.guests-options { left: auto; right: 8px; }
+.stay-popover-kicker {
+  display: block;
+  padding: 5px 8px 10px;
+  color: #b8a78d;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.destination-options > button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 10px;
+  border-radius: 11px;
+  color: #f5efe6;
+  background: transparent;
+  text-align: left;
+  transition: background .25s ease;
+}
+.destination-options > button:hover,
+.destination-options > button.selected { background: oklch(0.82 0.075 83 / 12%); }
+.destination-options > button strong { font-family: var(--font-display); font-size: 20px; font-weight: 400; }
+.destination-options > button small { color: #b9ad9d; font-family: var(--font-sans); font-size: 10px; }
+.stay-counter { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 8px; border-bottom: 1px solid oklch(0.97 0.02 84 / 9%); }
+.stay-counter:last-child { border-bottom: 0; }
+.stay-counter > div:first-child { display: flex; flex-direction: column; gap: 3px; }
+.stay-counter strong { color: #f5efe6; font-family: var(--font-sans); font-size: 12px; font-weight: 500; }
+.stay-counter span { color: #a89f91; font-family: var(--font-sans); font-size: 9px; }
+.stay-counter-controls { display: flex; align-items: center; gap: 13px; }
+.stay-counter-controls button { display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid oklch(0.82 0.075 83 / 35%); border-radius: 50%; color: #e5c697; background: oklch(0.82 0.075 83 / 7%); transition: background .2s ease, opacity .2s ease; }
+.stay-counter-controls button:hover:not(:disabled) { background: oklch(0.82 0.075 83 / 18%); }
+.stay-counter-controls button:disabled { opacity: .3; cursor: not-allowed; }
+.stay-counter-controls output { min-width: 12px; color: #f5efe6; font-family: var(--font-sans); font-size: 12px; text-align: center; }
+@keyframes stay-popover-in { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 900px) {
+  .destination-booking-section { margin-top: -35px; padding: 0 5% 72px; }
+  .destination-booking-section .stay-search { grid-template-columns: 1fr 1fr; gap: 5px; border-radius: 22px; padding: 13px; }
+  .destination-booking-section .search-field { min-height: 68px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid oklch(0.82 0.075 83 / 17%); }
+  .destination-booking-section .search-field:first-child { padding-left: 12px; }
+  .destination-booking-section .stay-destination-field { grid-column: 1 / -1; }
+  .destination-booking-section .stay-search > .hotel-button { grid-column: 1 / -1; margin: 8px 0 0; width: 100%; }
+}
+@media (max-width: 520px) {
+  .destination-booking-section { margin-top: -18px; padding: 0 5% 58px; }
+  .destination-booking-heading { margin-bottom: 20px; }
+  .destination-booking-heading h2 { font-size: 34px; }
+  .destination-booking-section .stay-search { grid-template-columns: 1fr; padding: 12px; }
+  .destination-booking-section .stay-destination-field { grid-column: auto; }
+  .destination-booking-section .search-field { min-height: 65px; }
+  .destination-booking-section .stay-search > .hotel-button { grid-column: auto; }
+  .guests-options { right: auto; left: 0; }
+}
