@@ -1591,3 +1591,44 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .experience-card-image img { transition: none; }
   .experience-card-glare, .experience-card-sheen { display: none; }
 }
+
+
+/* Editorial typography pass — larger, more readable experience storytelling. */
+.experience-scroll-topline .eyebrow { font-size: 11px; letter-spacing: .24em; }
+.experience-scroll-hint { font-size: 11px; }
+.experience-card-location { font-size: 10px; padding: 10px 16px; }
+.experience-card-caption { gap: 13px; padding: 26px 30px; }
+.experience-card-caption > span:first-child { font-size: 10px; letter-spacing: .22em; }
+.experience-card-caption strong { font-size: clamp(30px, 3.45vw, 44px); line-height: 1.02; }
+.experience-card-index { font-size: 10px; }
+.experience-story-eyebrow { font-size: 11px; margin-bottom: 16px; }
+.experience-story-copy h3 { font-size: clamp(38px, 4.35vw, 60px); line-height: 1.04; margin-bottom: 18px; }
+.experience-story-copy p { max-width: 42ch; font-size: 15px; line-height: 1.85; }
+.experience-story-tags { gap: 16px; margin-top: 24px; padding-top: 18px; font-size: 11px; }
+.experience-story-link { margin-top: 25px; font-size: 11px; letter-spacing: .15em; }
+.experience-scroll-footer { font-size: 10px; }
+
+@media (max-width: 900px) {
+  .experience-scroll-topline .eyebrow { font-size: 10px; }
+  .experience-scroll-hint { font-size: 10px; }
+  .experience-story-copy h3 { font-size: clamp(32px, 5.2vw, 43px); }
+  .experience-story-copy p { font-size: 13px; line-height: 1.7; }
+  .experience-story-eyebrow { font-size: 9px; }
+  .experience-story-tags { font-size: 10px; }
+  .experience-story-link { font-size: 10px; }
+  .experience-scroll-footer { font-size: 9px; }
+}
+@media (max-width: 520px) {
+  .experience-scroll-topline .eyebrow { font-size: 9px; letter-spacing: .17em; }
+  .experience-scroll-hint { font-size: 8px; }
+  .experience-card-caption { gap: 8px; padding: 16px 18px; }
+  .experience-card-caption strong { font-size: clamp(25px, 7vw, 31px); line-height: 1.02; }
+  .experience-card-caption > span:first-child { font-size: 8px; }
+  .experience-card-location { font-size: 8px; }
+  .experience-story-copy h3 { font-size: clamp(29px, 8vw, 36px); }
+  .experience-story-copy p { font-size: 12px; line-height: 1.6; }
+  .experience-story-eyebrow { font-size: 8px; }
+  .experience-story-tags { font-size: 9px; gap: 10px; }
+  .experience-story-link { font-size: 9px; }
+  .experience-scroll-footer { font-size: 8px; }
+}
