@@ -1327,3 +1327,110 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .destination-booking-section .stay-search > .hotel-button { grid-column: auto; }
   .guests-options { right: auto; left: 0; }
 }
+
+
+/* Homepage search band — apply the same glass/champagne identity */
+.search-band {
+  position: relative;
+  z-index: 8;
+  width: min(1120px, calc(100% - 10.4%));
+  max-width: 1120px;
+  margin: -42px auto 0;
+  padding: 10px;
+  border: 1px solid oklch(0.82 0.075 83 / 38%);
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, oklch(0.98 0.025 84 / 13%), transparent 38%),
+    linear-gradient(315deg, oklch(0.78 0.07 78 / 8%), transparent 60%),
+    oklch(0.15 0.018 65 / 66%);
+  -webkit-backdrop-filter: blur(30px) saturate(185%) brightness(1.08);
+  backdrop-filter: blur(30px) saturate(185%) brightness(1.08);
+  box-shadow: inset 0 1px 1px oklch(0.99 0.02 84 / 24%), inset 0 -1px 1px oklch(0.08 0.015 65 / 28%), 0 24px 55px -30px #000;
+}
+.search-band .stay-search {
+  grid-template-columns: 1.35fr 1fr 1fr 1.1fr auto;
+  gap: 0;
+  align-items: center;
+}
+.search-band .search-field {
+  min-height: 58px;
+  justify-content: center;
+  padding: 5px 18px;
+  border-right: 1px solid oklch(0.82 0.075 83 / 22%);
+}
+.search-band .search-field:first-child { padding-left: 14px; }
+.search-band .search-field label {
+  color: #e5c697;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .19em;
+}
+.search-band .search-field input,
+.search-band .stay-search-trigger {
+  width: 100%;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #f5efe6;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.search-band .stay-search-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.search-band .stay-search-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-band .stay-search-trigger svg { flex: 0 0 auto; color: #e5c697; transition: transform .3s ease; }
+.search-band .stay-search-trigger svg.is-rotated { transform: rotate(180deg); }
+.search-band .search-field input::-webkit-calendar-picker-indicator { filter: invert(83%) sepia(23%) saturate(480%) hue-rotate(354deg); opacity: .8; cursor: pointer; }
+.search-band .search-field input:disabled { opacity: .42; cursor: not-allowed; }
+.search-band .stay-search > .hotel-button {
+  min-height: 50px;
+  margin: 0 0 0 12px;
+  padding: 0 20px;
+  border: 1px solid oklch(0.95 0.045 83 / 70%);
+  border-radius: 999px;
+  color: #211a12;
+  background: linear-gradient(135deg, #ead2aa, #c8a268);
+  box-shadow: 0 9px 26px -12px oklch(0.82 0.075 83 / 75%), inset 0 1px 1px #fff9;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease, filter .4s ease;
+}
+.search-band .stay-search > .hotel-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow: 0 14px 32px -8px oklch(0.82 0.075 83 / 58%);
+}
+.search-band .stay-search-popover { top: calc(100% + 15px); }
+@media (max-width: 900px) {
+  .search-band {
+    width: calc(100% - 8%);
+    margin-top: -28px;
+    padding: 12px;
+    border-radius: 21px;
+  }
+  .search-band .stay-search { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .search-band .search-field { min-height: 65px; padding: 7px 12px; border-right: 0; border-bottom: 1px solid oklch(0.82 0.075 83 / 17%); }
+  .search-band .search-field:first-child { padding-left: 12px; }
+  .search-band .stay-destination-field { grid-column: 1 / -1; }
+  .search-band .stay-search > .hotel-button { grid-column: 1 / -1; width: 100%; margin: 8px 0 0; }
+}
+@media (max-width: 520px) {
+  .search-band { width: calc(100% - 10%); margin-top: -16px; padding: 10px; }
+  .search-band .stay-search { grid-template-columns: 1fr; }
+  .search-band .stay-destination-field { grid-column: auto; }
+  .search-band .stay-search > .hotel-button { grid-column: auto; }
+}
