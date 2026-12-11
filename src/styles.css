@@ -331,7 +331,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   .hero-scroll-scene { height: auto; }
   .hero-scroll-scene:has(.hero-frame-canvas) { height: auto; }
-  .hero-frame-canvas { display: none; }
+  .hero-frame-canvas { display: block; }
   .hero { position: relative; top: auto; height: min(900px, 91svh); min-height: 650px; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
