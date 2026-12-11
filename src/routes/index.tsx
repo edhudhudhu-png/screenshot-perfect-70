@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
-import { ArrowDown } from 'lucide-react';
 import { StaySearch } from '@/components/hotel/stay-search';
 import { ConceptSection, DestinationsSection, ExperiencesSection, AboutSection } from '@/components/hotel/sections';
 import { images, pageHead } from '@/lib/hotel-content';
@@ -90,11 +89,6 @@ function Index() {
             <h1>Há lugares que fazem<br />o tempo <em>desacelerar.</em></h1>
             <p className="hero-description">Descubra uma nova forma de viver cada momento.</p>
             <HeroExploreButton />
-          </div>
-          <div className="hero-bottom">
-            <a href="#conceito"><ArrowDown size={15} /> Permita-se descobrir</a>
-            <span>Hospitalidade com alma</span>
-            <span>Imagem ilustrativa</span>
           </div>
         </section>
       </div>
