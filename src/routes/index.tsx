@@ -82,7 +82,6 @@ function Index() {
     <>
       <div className="hero-scroll-scene">
         <section className="hero">
-          <img className="hero-image" src={images.coast} alt="Cenário ilustrativo de hotel com varanda, piscina e vista para o mar" fetchPriority="high" />
           <ScrollFrameSequence />
           <div className="hero-content">
             <div className="eyebrow">Vila Lamour · O tempo é seu</div>
