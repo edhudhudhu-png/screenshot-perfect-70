@@ -17,6 +17,7 @@ const easeInOutCubic = (value: number) => value < 0.5 ? 4 * value ** 3 : 1 - Mat
 export function ExperienceScrollCard() {
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const mouseTiltRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -143,20 +144,18 @@ export function ExperienceScrollCard() {
   };
 
   const handleCardMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = card.getBoundingClientRect();
+    const wrapper = mouseTiltRef.current;
+    if (!wrapper || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = wrapper.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
     const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    card.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
-    card.style.setProperty('--pointer-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
-    card.style.setProperty('--mouse-tilt-x', `${-y * 5}deg`);
-    card.style.setProperty('--mouse-tilt-y', `${x * 5}deg`);
+    wrapper.style.transform = `rotateX(${-y * 5}deg) rotateY(${x * 5}deg) scale3d(1.015, 1.015, 1.015)`;
+    wrapper.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
+    wrapper.style.setProperty('--pointer-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
   };
 
   const resetCardTilt = () => {
-    cardRef.current?.style.setProperty('--mouse-tilt-x', '0deg');
-    cardRef.current?.style.setProperty('--mouse-tilt-y', '0deg');
+    if (mouseTiltRef.current) mouseTiltRef.current.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
   };
 
   const textPanel = (side: 'left' | 'right') => {
@@ -183,7 +182,8 @@ export function ExperienceScrollCard() {
           {textPanel('left')}
           <div className="experience-card-stage">
             <div ref={floorRef} className="experience-card-floor" />
-            <div ref={cardRef} className="experience-card-3d" onMouseMove={handleCardMove} onMouseLeave={resetCardTilt}>
+            <div ref={mouseTiltRef} className="experience-card-mouse-tilt" onMouseMove={handleCardMove} onMouseLeave={resetCardTilt}>
+            <div ref={cardRef} className="experience-card-3d">
               <div className="experience-card-edge" />
               <div className="experience-card-back">
                 <span className="experience-card-monogram">VL</span>
@@ -206,6 +206,7 @@ export function ExperienceScrollCard() {
                   <span className="experience-card-index">0{active + 1} / 04</span>
                 </div>
               </div>
+            </div>
             </div>
           </div>
           {textPanel('right')}
