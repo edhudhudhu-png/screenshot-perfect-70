@@ -82,7 +82,7 @@ export function ScrollFrameSequence() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      canvas.hidden = true;
+      canvas.hidden = false;
       return;
     }
 
@@ -159,7 +159,6 @@ export function ScrollFrameSequence() {
         }
       };
 
-      canvas.hidden = false;
       await loadImage(0).then(image => draw(image, 0, frames.length));
       for (let index = 1; index < Math.min(3, frames.length); index += 1) loadImage(index).catch(() => undefined);
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
@@ -213,7 +212,7 @@ export function ScrollFrameSequence() {
 
     load().catch(error => {
       console.error('[Vila Lamour] Falha na sequência de frames:', error);
-      canvas.hidden = true;
+      canvas.hidden = false;
     });
 
     return () => {
