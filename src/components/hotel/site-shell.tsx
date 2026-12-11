@@ -4,6 +4,27 @@ import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { StaySearch } from './stay-search';
+type MotionEngine = {
+  gsap: typeof import('gsap').gsap;
+  ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger;
+  Lenis: typeof import('lenis').default;
+};
+
+let motionEnginePromise: Promise<MotionEngine> | undefined;
+
+function loadMotionEngine() {
+  motionEnginePromise ??= Promise.all([
+    import('gsap'),
+    import('gsap/ScrollTrigger'),
+    import('lenis'),
+  ]).then(([gsapModule, scrollModule, lenisModule]) => ({
+    gsap: gsapModule.gsap,
+    ScrollTrigger: scrollModule.ScrollTrigger,
+    Lenis: lenisModule.default,
+  }));
+  return motionEnginePromise;
+}
+
 const navigation = [{ label: 'Início', to: '/' }, { label: 'Destinos', to: '/destinos' }, { label: 'Experiências', to: '/experiencias' }, { label: 'Sobre nós', to: '/sobre' }] as const;
 export function Wordmark() { return <span className="wordmark"><span className="wordmark-main">VILA LAMOUR</span><span className="wordmark-sub">O tempo é seu</span></span>; }
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -27,7 +48,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     let cancelled = false;
     let dispose = () => {};
 
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
+    loadMotionEngine().then(({ gsap, ScrollTrigger, Lenis }) => {
       if (cancelled) return;
 
       gsap.registerPlugin(ScrollTrigger);
@@ -55,7 +76,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     let revertAnimations = () => {};
     let refreshFrame = 0;
 
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+    loadMotionEngine().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
 
@@ -86,22 +107,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
           });
         });
 
-        const heroScene = document.querySelector('.hero-scroll-scene');
-        if (heroScene) {
-          const heroTimeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: heroScene,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: 0.8,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          heroTimeline
-            .to('.hero-content', { yPercent: -22, opacity: 0, scale: 0.97, ease: 'none' }, 0)
-            .to('.hero-bottom', { y: -18, opacity: 0, ease: 'none' }, 0);
-        }
       });
 
       revertAnimations = () => context.revert();
