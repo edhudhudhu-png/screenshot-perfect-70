@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { StaySearch } from '@/components/hotel/stay-search';
 import { ConceptSection, DestinationsSection, ExperiencesSection, AboutSection } from '@/components/hotel/sections';
-import { images, pageHead } from '@/lib/hotel-content';
+import { pageHead } from '@/lib/hotel-content';
 import { ScrollFrameSequence } from '@/components/hotel/scroll-frame-sequence';
 
 export const Route = createFileRoute('/')({
-  head: () => pageHead('O tempo é seu', 'Descubra a essência Vila Lamour. Hospitalidade, natureza e momentos que convidam a desacelerar.', images.coast),
+  head: () => pageHead('O tempo é seu', 'Descubra a essência Vila Lamour. Hospitalidade, natureza e momentos que convidam a desacelerar.', ''),
   component: Index,
 });
 
