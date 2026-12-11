@@ -10,6 +10,10 @@ const stories = [
   { eyebrow: '04 · Exclusividade', description: 'Tempo de qualidade para o que realmente importa. Celebre datas especiais ou simplesmente aproveite a companhia de quem você ama.', tags: ['Momentos a dois', 'Experiências únicas'] },
 ];
 
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const lerp = (start: number, end: number, amount: number) => start + (end - start) * amount;
+const easeInOutCubic = (value: number) => value < 0.5 ? 4 * value ** 3 : 1 - Math.pow(-2 * value + 2, 3) / 2;
+
 export function ExperienceScrollCard() {
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -19,6 +23,7 @@ export function ExperienceScrollCard() {
   const progressRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
+  const floorRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -29,61 +34,96 @@ export function ExperienceScrollCard() {
     let frame = 0;
     let current = -1;
 
+    const setStory = (index: number) => {
+      if (current === index) return;
+      current = index;
+      setActive(index);
+      const data = stories[index];
+      if (imageRef.current) {
+        imageRef.current.style.opacity = '0';
+        window.setTimeout(() => {
+          if (!imageRef.current) return;
+          imageRef.current.src = experiences[index].image;
+          imageRef.current.alt = experiences[index].title;
+          imageRef.current.style.opacity = '1';
+        }, 160);
+      }
+      const target = index % 2 === 1 ? leftRef.current : rightRef.current;
+      const hidden = index % 2 === 1 ? rightRef.current : leftRef.current;
+      if (target) {
+        target.querySelector<HTMLElement>('[data-eyebrow]')!.textContent = data.eyebrow;
+        target.querySelector<HTMLElement>('[data-title]')!.textContent = experiences[index].title;
+        target.querySelector<HTMLElement>('[data-description]')!.textContent = data.description;
+        const tags = target.querySelector<HTMLElement>('[data-tags]');
+        if (tags) tags.replaceChildren(...data.tags.map(tag => {
+          const span = document.createElement('span');
+          span.textContent = `· ${tag}`;
+          return span;
+        }));
+        target.classList.add('is-visible');
+        target.classList.remove('is-hidden');
+      }
+      if (hidden) {
+        hidden.classList.remove('is-visible');
+        hidden.classList.add('is-hidden');
+      }
+      if (counterRef.current) counterRef.current.textContent = `Etapa 0${index + 1} de 04 — ${experiences[index].title}`;
+    };
+
     const update = () => {
       frame = 0;
       const rect = section.getBoundingClientRect();
       const distance = Math.max(1, section.offsetHeight - window.innerHeight);
-      const progress = reduceMotion ? 0 : Math.min(1, Math.max(0, -rect.top / distance));
-      const scaled = progress * 3;
-      const stage = Math.min(3, Math.floor(scaled + 0.00001));
-      const local = stage === 3 ? 1 : scaled - stage;
-      const eased = local * local * (3 - 2 * local);
-      const next = Math.min(3, stage + 1);
-      const xPositions = [-15, 15, -15, 15];
-      const x = xPositions[stage] + (xPositions[next] - xPositions[stage]) * eased;
-      const y = stage === 3 ? 18 : (stage % 2 === 0 ? -8 : 8) + (stage % 2 === 0 ? 16 : -16) * eased;
-      const rotation = (stage + local) * 360;
-      card.style.transform = `translate3d(${x}%, ${y}px, 0) rotateX(${stage % 2 ? -7 + eased * 14 : 7 - eased * 14}deg) rotateY(${rotation}deg) rotateZ(${stage % 2 ? 3 : -3}deg)`;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${(stage + 1) / 4})`;
-      if (counterRef.current) counterRef.current.textContent = `Etapa 0${stage + 1} de 04 — ${experiences[stage].title}`;
+      const progress = reduceMotion ? 0 : clamp(-rect.top / distance, 0, 1);
+      const desktop = window.innerWidth >= 1024;
+      const xMax = desktop ? 23 : 0;
+      const yMax = desktop ? 85 : 30;
+      let x = -xMax, y = -yMax, z = 0, rotX = 10, rotY = 18, rotZ = -4;
 
-      if (current !== stage) {
-        current = stage;
-        setActive(stage);
-        if (imageRef.current) {
-          imageRef.current.src = experiences[stage].image;
-          imageRef.current.alt = `${experiences[stage].title} — fotografia ilustrativa`;
-        }
-        const data = stories[stage];
-        const target = stage % 2 === 1 ? leftRef.current : rightRef.current;
-        const hidden = stage % 2 === 1 ? rightRef.current : leftRef.current;
-        if (target) {
-          const eyebrow = target.querySelector<HTMLElement>('[data-eyebrow]');
-          const title = target.querySelector<HTMLElement>('[data-title]');
-          const description = target.querySelector<HTMLElement>('[data-description]');
-          const tags = target.querySelector<HTMLElement>('[data-tags]');
-          if (eyebrow) eyebrow.textContent = data.eyebrow;
-          if (title) title.textContent = experiences[stage].title;
-          if (description) description.textContent = data.description;
-          if (tags) tags.replaceChildren(...data.tags.map(tag => {
-            const span = document.createElement('span');
-            span.textContent = `· ${tag}`;
-            return span;
-          }));
-          target.classList.add('is-visible');
-          target.classList.remove('is-hidden');
-        }
-        if (hidden) {
-          hidden.classList.remove('is-visible');
-          hidden.classList.add('is-hidden');
-        }
+      if (progress <= 0.08) {
+        // Pausa de leitura da primeira experiência.
+      } else if (progress <= 0.32) {
+        const t = easeInOutCubic((progress - 0.08) / 0.24);
+        x = lerp(-xMax, xMax, t);
+        y = lerp(-yMax, -yMax * 0.33, t);
+        z = Math.sin(t * Math.PI) * 55;
+        rotX = lerp(10, -8, t);
+        rotY = lerp(18, 342, t);
+        rotZ = lerp(-4, 4.5, t);
+      } else if (progress <= 0.40) {
+        x = xMax; y = -yMax * 0.33; rotX = -8; rotY = 342; rotZ = 4.5;
+      } else if (progress <= 0.64) {
+        const t = easeInOutCubic((progress - 0.40) / 0.24);
+        x = lerp(xMax, -xMax, t);
+        y = lerp(-yMax * 0.33, yMax * 0.33, t);
+        z = Math.sin(t * Math.PI) * 55;
+        rotX = lerp(-8, 9, t);
+        rotY = lerp(342, 738, t);
+        rotZ = lerp(4.5, -4, t);
+      } else if (progress <= 0.72) {
+        x = -xMax; y = yMax * 0.33; rotX = 9; rotY = 738; rotZ = -4;
+      } else if (progress <= 0.92) {
+        const t = easeInOutCubic((progress - 0.72) / 0.20);
+        x = lerp(-xMax, xMax, t);
+        y = lerp(yMax * 0.33, yMax, t);
+        z = Math.sin(t * Math.PI) * 55;
+        rotX = lerp(9, -8, t);
+        rotY = lerp(738, 1062, t);
+        rotZ = lerp(-4, 4, t);
+      } else {
+        x = xMax; y = yMax; rotX = -8; rotY = 1062; rotZ = 4;
       }
-      if (sheenRef.current) sheenRef.current.style.setProperty('--sheen-position', `${(rotation % 360) / 3.6}%`);
+
+      card.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg)`;
+      if (sheenRef.current) sheenRef.current.style.setProperty('--sheen-position', `${((rotY % 360) / 360 * 100).toFixed(1)}% `);
+      if (floorRef.current) floorRef.current.style.transform = `scaleX(${(1 - Math.abs(Math.sin(rotY * Math.PI / 180)) * 0.35).toFixed(2)})`;
+
+      const stage = progress < 0.20 ? 0 : progress < 0.52 ? 1 : progress < 0.82 ? 2 : 3;
+      setStory(stage);
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${(stage + 1) / 4})`;
     };
 
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
@@ -98,7 +138,25 @@ export function ExperienceScrollCard() {
     const section = sectionRef.current;
     if (!section) return;
     const distance = section.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + distance * (index / 3), behavior: 'smooth' });
+    const positions = [0, 0.36, 0.68, 1];
+    window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + distance * positions[index], behavior: 'smooth' });
+  };
+
+  const handleCardMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = card.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    card.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
+    card.style.setProperty('--pointer-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
+    card.style.setProperty('--mouse-tilt-x', `${-y * 5}deg`);
+    card.style.setProperty('--mouse-tilt-y', `${x * 5}deg`);
+  };
+
+  const resetCardTilt = () => {
+    cardRef.current?.style.setProperty('--mouse-tilt-x', '0deg');
+    cardRef.current?.style.setProperty('--mouse-tilt-y', '0deg');
   };
 
   const textPanel = (side: 'left' | 'right') => {
@@ -124,8 +182,8 @@ export function ExperienceScrollCard() {
         <div className="experience-scroll-layout">
           {textPanel('left')}
           <div className="experience-card-stage">
-            <div className="experience-card-floor" />
-            <div ref={cardRef} className="experience-card-3d">
+            <div ref={floorRef} className="experience-card-floor" />
+            <div ref={cardRef} className="experience-card-3d" onMouseMove={handleCardMove} onMouseLeave={resetCardTilt}>
               <div className="experience-card-edge" />
               <div className="experience-card-back">
                 <span className="experience-card-monogram">VL</span>
@@ -136,10 +194,11 @@ export function ExperienceScrollCard() {
               </div>
               <div className="experience-card-front">
                 <div className="experience-card-image">
-                  <img ref={imageRef} src={experiences[0].image} alt="Descanso e bem-estar — fotografia ilustrativa" />
+                  <img ref={imageRef} src={experiences[0].image} alt="Descanso e bem-estar" />
                   <div className="experience-card-image-shade" />
                   <span className="experience-card-location">Vila Lamour · Brasil</span>
                   <div ref={sheenRef} className="experience-card-sheen" />
+                  <div className="experience-card-glare" />
                 </div>
                 <div className="experience-card-caption">
                   <span>Experiências para sentir</span>
