@@ -4,10 +4,10 @@ import { ArrowUpRight } from 'lucide-react';
 import { experiences } from '@/lib/hotel-content';
 
 const stories = [
-  { eyebrow: '01 · Bem-estar', description: 'Permita-se desacelerar. Ambientes acolhedores, água cristalina e o verde ao redor criam o cenário ideal para deixar a rotina de lado, respirar com calma e renovar as energias.', tags: ['Piscina e relaxamento', 'Conforto exclusivo'] },
-  { eyebrow: '02 · Sabores', description: 'Cada refeição merece ser apreciada. Descubra combinações especiais, ingredientes selecionados e momentos à mesa que transformam uma boa estadia em uma lembrança ainda mais gostosa.', tags: ['Café da manhã', 'Gastronomia local'] },
-  { eyebrow: '03 · Conexão', description: 'Redescubra o prazer das coisas simples. Contemple a paisagem, aproveite o ar livre e sinta a tranquilidade de estar em um lugar onde a natureza convida você a viver o presente.', tags: ['Paisagens naturais', 'Tempo ao ar livre'] },
-  { eyebrow: '04 · Exclusividade', description: 'Há momentos que merecem ser vividos sem pressa. Surpreenda alguém especial, celebre uma data importante ou simplesmente aproveite a companhia de quem faz tudo valer a pena.', tags: ['Momentos a dois', 'Experiências únicas'] },
+  { eyebrow: 'Bem-estar', description: 'Permita-se desacelerar. Ambientes acolhedores, água cristalina e o verde ao redor criam o cenário ideal para deixar a rotina de lado, respirar com calma e renovar as energias.', tags: ['Piscina e relaxamento', 'Conforto exclusivo'] },
+  { eyebrow: 'Sabores', description: 'Cada refeição merece ser apreciada. Descubra combinações especiais, ingredientes selecionados e momentos à mesa que transformam uma boa estadia em uma lembrança ainda mais gostosa.', tags: ['Café da manhã', 'Gastronomia local'] },
+  { eyebrow: 'Conexão', description: 'Redescubra o prazer das coisas simples. Contemple a paisagem, aproveite o ar livre e sinta a tranquilidade de estar em um lugar onde a natureza convida você a viver o presente.', tags: ['Paisagens naturais', 'Tempo ao ar livre'] },
+  { eyebrow: 'Exclusividade', description: 'Há momentos que merecem ser vividos sem pressa. Surpreenda alguém especial, celebre uma data importante ou simplesmente aproveite a companhia de quem faz tudo valer a pena.', tags: ['Momentos a dois', 'Experiências únicas'] },
 ];
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -198,14 +198,12 @@ export function ExperienceScrollCard() {
                 <div className="experience-card-image">
                   <img ref={imageRef} src={experiences[0].image} alt="Descanso e bem-estar" />
                   <div className="experience-card-image-shade" />
-                  <span className="experience-card-location">Vila Lamour · Brasil</span>
-                  <div ref={sheenRef} className="experience-card-sheen" />
+                          <div ref={sheenRef} className="experience-card-sheen" />
                   <div className="experience-card-glare" />
                 </div>
                 <div className="experience-card-caption">
                   <span>Experiências para sentir</span>
                   <strong>Pequenos momentos.<br/>Grandes lembranças.</strong>
-                  <span className="experience-card-index">0{active + 1} / 04</span>
                 </div>
               </div>
             </div>
