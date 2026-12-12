@@ -213,11 +213,6 @@ export function ExperienceScrollCard() {
           </div>
           {textPanel('right')}
         </div>
-        <div className="experience-scroll-footer">
-          <nav className="experience-step-nav" aria-label="Navegar pelas experiências">
-            {experiences.map((item, index) => <button key={item.title} type="button" aria-label={item.title} aria-current={active === index ? 'step' : undefined} className={active === index ? 'is-active' : ''} onClick={() => goToStage(index)} />)}
-          </nav>
-        </div>
       </div>
     </section>
   );
