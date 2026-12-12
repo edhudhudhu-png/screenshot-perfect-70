@@ -66,7 +66,6 @@ export function ExperienceScrollCard() {
         hidden.classList.remove('is-visible');
         hidden.classList.add('is-hidden');
       }
-      if (counterRef.current) counterRef.current.textContent = `Etapa 0${index + 1} de 04 — ${experiences[index].title}`;
     };
 
     const update = () => {
