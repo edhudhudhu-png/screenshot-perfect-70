@@ -1632,3 +1632,41 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .experience-story-link { font-size: 9px; }
   .experience-scroll-footer { font-size: 8px; }
 }
+
+
+/* Deeper physical 3D construction for the scroll experience cards. */
+.experience-card-stage { perspective: 2200px; perspective-origin: 50% 48%; }
+.experience-card-mouse-tilt { transform-style: preserve-3d; }
+.experience-card-3d { transform-style: preserve-3d; }
+.experience-card-edge-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid oklch(0.78 0.09 83 / 72%);
+  border-radius: 30px;
+  backface-visibility: hidden;
+  pointer-events: none;
+  background: linear-gradient(135deg, #b99a69 0%, #55442c 20%, #25231c 52%, #8e7046 78%, #c5a675 100%);
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -2px 4px #090907aa;
+}
+.experience-card-front {
+  transform: translateZ(15px);
+  border: 1px solid #f3d5a5cc;
+  box-shadow: 0 48px 95px -28px #000e, 0 18px 35px -18px #e2bd8b55, inset 0 1px 1px #fff9, inset 0 -1px 2px #211a10;
+}
+.experience-card-image, .experience-card-caption { transform-style: preserve-3d; }
+.experience-card-image img { transform: translateZ(2px) scale(1.025); }
+.experience-card-image-shade { transform: translateZ(8px); }
+.experience-card-location { transform: translateZ(24px); box-shadow: 0 8px 24px #0005; }
+.experience-card-sheen { transform: translateZ(13px); }
+.experience-card-glare { transform: translateZ(15px); }
+.experience-card-caption { transform: translateZ(5px); }
+.experience-card-caption > span, .experience-card-caption strong { position: relative; transform: translateZ(9px); }
+.experience-card-back { transform: rotateY(180deg) translateZ(15px); }
+.experience-card-floor { filter: blur(22px); opacity: .9; }
+@media (max-width: 520px) {
+  .experience-card-edge-layer { border-radius: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience-card-image img { transform: none; }
+}
