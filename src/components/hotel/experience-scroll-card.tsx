@@ -145,7 +145,7 @@ export function ExperienceScrollCard() {
     const rect = wrapper.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
     const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    wrapper.style.transform = `rotateX(${-y * 5}deg) rotateY(${x * 5}deg) scale3d(1.015, 1.015, 1.015)`;
+    wrapper.style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 8}deg) scale3d(1.015, 1.015, 1.015)`;
     wrapper.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
     wrapper.style.setProperty('--pointer-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
   };
@@ -180,7 +180,13 @@ export function ExperienceScrollCard() {
             <div ref={floorRef} className="experience-card-floor" />
             <div ref={mouseTiltRef} className="experience-card-mouse-tilt" onMouseMove={handleCardMove} onMouseLeave={resetCardTilt}>
             <div ref={cardRef} className="experience-card-3d">
-              <div className="experience-card-edge" />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(-12px)' }} />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(-8px)' }} />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(-4px)' }} />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(0px)' }} />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(4px)' }} />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(8px)' }} />
+              <div className="experience-card-edge-layer" style={{ transform: 'translateZ(11px)' }} />
               <div className="experience-card-back">
                 <span className="experience-card-monogram">VL</span>
                 <span className="experience-card-back-kicker">O tempo é seu</span>
