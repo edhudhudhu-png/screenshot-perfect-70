@@ -24,7 +24,7 @@ function HeroExploreButton() {
       const startY = window.scrollY;
       const targetY = target.getBoundingClientRect().top + startY;
       const distance = targetY - startY;
-      const duration = 1900;
+      const duration = 3600;
       let startTime: number | null = null;
 
       const animateScroll = (time: number) => {
