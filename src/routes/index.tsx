@@ -11,9 +11,45 @@ export const Route = createFileRoute('/')({
 });
 
 function HeroExploreButton() {
+  const handleExplore = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = document.getElementById("conceito");
+    if (!target) return;
+
+    event.preventDefault();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) {
+      target.scrollIntoView({ behavior: "auto", block: "start" });
+    } else {
+      const startY = window.scrollY;
+      const targetY = target.getBoundingClientRect().top + startY;
+      const distance = targetY - startY;
+      const duration = 1900;
+      let startTime: number | null = null;
+
+      const animateScroll = (time: number) => {
+        if (startTime === null) startTime = time;
+        const progress = Math.min((time - startTime) / duration, 1);
+        // Smooth ease-in-out, like a deliberate, natural page scroll.
+        const eased = progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        window.scrollTo(0, startY + distance * eased);
+        if (progress < 1) {
+          window.requestAnimationFrame(animateScroll);
+        } else {
+          window.history.replaceState(null, "", "#conceito");
+        }
+      };
+
+      window.requestAnimationFrame(animateScroll);
+    }
+  };
+
   return (
     <div className="hero-explore-cta">
-      <a className="explore-pill" href="#conceito" aria-label="Explorar Vila Lamour">
+      <a className="explore-pill" href="#conceito" onClick={handleExplore} aria-label="Explorar Vila Lamour">
         <span className="explore-pill__viewport" aria-hidden="true">
           <span className="explore-pill__track">
             <span className="explore-pill__row">
