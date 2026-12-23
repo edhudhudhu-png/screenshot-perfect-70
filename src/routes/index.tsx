@@ -11,68 +11,28 @@ export const Route = createFileRoute('/')({
 });
 
 function HeroExploreButton() {
-  const magneticAreaRef = useRef<HTMLDivElement>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    const magneticArea = magneticAreaRef.current;
-    const wrapper = wrapperRef.current;
-    const button = buttonRef.current;
-
-    if (!magneticArea || !wrapper || !button) return;
-
-    const handleAreaMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const rect = magneticArea.getBoundingClientRect();
-      const deltaX = (event.clientX - (rect.left + rect.width / 2)) * 0.12;
-      const deltaY = (event.clientY - (rect.top + rect.height / 2)) * 0.12;
-      wrapper.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
-    };
-
-    const resetPosition = () => {
-      wrapper.style.transform = 'translate3d(0, 0, 0)';
-    };
-
-    const handleButtonMove = (event: PointerEvent) => {
-      const rect = button.getBoundingClientRect();
-      button.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`);
-      button.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);
-    };
-
-    magneticArea.addEventListener('pointermove', handleAreaMove);
-    magneticArea.addEventListener('pointerleave', resetPosition);
-    button.addEventListener('pointermove', handleButtonMove);
-
-    return () => {
-      magneticArea.removeEventListener('pointermove', handleAreaMove);
-      magneticArea.removeEventListener('pointerleave', resetPosition);
-      button.removeEventListener('pointermove', handleButtonMove);
-    };
-  }, []);
-
   return (
-    <div className="hero-cta-magnetic-area" ref={magneticAreaRef}>
-      <div className="hero-cta-wrapper" ref={wrapperRef}>
-        <a className="hero-cta" href="#conceito" ref={buttonRef} aria-label="Explorar Vila Lamour">
-          <span className="hero-cta-silk" aria-hidden="true" />
-          <span className="hero-cta-spotlight" aria-hidden="true" />
-          <span className="hero-cta-text-window" aria-hidden="true">
-            <span className="hero-cta-text-roll">
-              <span className="hero-cta-label">Explorar <em>Vila Lamour</em></span>
-              <span className="hero-cta-label hero-cta-label-hover">Explorar <em>Vila Lamour</em></span>
+    <div className="hero-explore-cta">
+      <a className="explore-pill" href="#conceito" aria-label="Explorar Vila Lamour">
+        <span className="explore-pill__viewport" aria-hidden="true">
+          <span className="explore-pill__track">
+            <span className="explore-pill__row">
+              <span className="explore-pill__prefix">Explorar</span>
+              <span className="explore-pill__serif">Vila Lamour</span>
+            </span>
+            <span className="explore-pill__row" aria-hidden="true">
+              <span className="explore-pill__prefix">Explorar</span>
+              <span className="explore-pill__serif">Vila Lamour</span>
             </span>
           </span>
-          <span className="hero-cta-icon" aria-hidden="true">
-            <svg className="hero-cta-arrow hero-cta-arrow-current" viewBox="0 0 24 24" fill="none">
-              <path d="M7 17 17 7M17 7H8M17 7v9" />
-            </svg>
-            <svg className="hero-cta-arrow hero-cta-arrow-next" viewBox="0 0 24 24" fill="none">
-              <path d="M7 17 17 7M17 7H8M17 7v9" />
-            </svg>
-          </span>
-        </a>
-      </div>
+        </span>
+        <span className="explore-pill__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 17L17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </span>
+      </a>
     </div>
   );
 }

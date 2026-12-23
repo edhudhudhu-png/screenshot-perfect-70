@@ -1681,3 +1681,106 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   .experience-card-image img { transform: none; }
 }
+
+
+/* Reference-accurate Explore pill CTA */
+.hero-explore-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 38px;
+  padding: 0;
+}
+.explore-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: .7rem .75rem .7rem 2rem;
+  border: 1px solid color-mix(in oklch, var(--brand-graphite) 50%, transparent);
+  border-radius: 9999px;
+  overflow: hidden;
+  color: var(--brand-graphite);
+  background: linear-gradient(135deg, var(--brand-midnight) 0%, var(--brand-royal) 100%);
+  box-shadow: 0 20px 50px color-mix(in oklch, var(--brand-royal) 32%, transparent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.explore-pill:hover { transform: translateY(-2px) scale(1.02); }
+.explore-pill:active { transform: translateY(0) scale(.99); }
+.explore-pill:focus-visible { outline: 2px solid var(--brand-graphite); outline-offset: 5px; }
+.explore-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, color-mix(in oklch, var(--brand-graphite) 20%, transparent) 50%, transparent 80%);
+  transform: translateX(-130%);
+  transition: transform .7s ease;
+  pointer-events: none;
+}
+.explore-pill:hover::before { transform: translateX(130%); }
+.explore-pill__viewport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 2.25rem;
+  overflow: hidden;
+}
+.explore-pill__track {
+  display: flex;
+  flex-direction: column;
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+.explore-pill:hover .explore-pill__track { transform: translateY(-2.25rem); }
+.explore-pill__row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  height: 2.25rem;
+  white-space: nowrap;
+}
+.explore-pill__prefix {
+  color: var(--brand-graphite);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.explore-pill__serif {
+  color: var(--brand-graphite);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.75rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+}
+.explore-pill__icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 0 0 3rem;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid color-mix(in oklch, var(--brand-graphite) 50%, transparent);
+  border-radius: 50%;
+  color: var(--brand-graphite);
+  background: color-mix(in oklch, var(--brand-graphite) 14%, transparent);
+  transition: transform .32s ease;
+}
+.explore-pill:hover .explore-pill__icon { transform: rotate(45deg); }
+@media (max-width: 520px) {
+  .hero-explore-cta { margin-top: 25px; }
+  .explore-pill { gap: 1rem; padding-left: 1.35rem; }
+  .explore-pill__prefix { font-size: .88rem; }
+  .explore-pill__serif { font-size: 1.55rem; }
+  .explore-pill__icon { width: 2.75rem; height: 2.75rem; flex-basis: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-pill, .explore-pill::before, .explore-pill__track, .explore-pill__icon { transition: none; }
+  .explore-pill:hover { transform: none; }
+}
