@@ -52,7 +52,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       if (cancelled) return;
 
       gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: true });
+      const lenis = new Lenis({ duration: 1.35, smoothWheel: true, anchors: true });
       lenis.on('scroll', ScrollTrigger.update);
 
       const tick = (time: number) => lenis.raf(time * 1000);
