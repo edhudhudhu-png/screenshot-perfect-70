@@ -315,7 +315,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .mobile-nav { display: flex; position: absolute; top: 78px; left: 0; right: 0; background: color-mix(in oklch, var(--primary) 94%, transparent); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); flex-direction: column; padding: 28px 6% 40px; gap: 23px; border-bottom: 1px solid var(--gold); box-shadow: 0 18px 35px color-mix(in oklch, var(--brand-midnight) 18%, transparent); }
   .mobile-nav a { font-family: var(--font-display); font-size: 30px; }
   .hero-scroll-scene { height: 285svh; } .hero { height: 100svh; min-height: 570px; } .hero-image { object-position: 60% center; }
-  .hero-content { padding: 90px 6% 124px; } .hero h1 { font-size: 38px; max-width: 300px; margin-top: 20px; }
+  .hero-content { justify-content: flex-start; padding: clamp(118px, 17svh, 150px) 6% 124px; } .hero h1 { font-size: 38px; max-width: 300px; margin-top: 20px; }
   .hero-description { max-width: 270px; line-height: 1.7; font-size: 13px; margin-top: 18px; }
   .hero-content .hotel-button { margin-top: 24px; min-height: 46px; padding: 0 20px; font-size: 9px; }
   .hero-bottom { bottom: 48px; font-size: 8px; } .hero-bottom > span { display: none; }
