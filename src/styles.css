@@ -1526,6 +1526,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 }
 @media (max-width: 520px) {
   .experience-scroll-section { height: 400vh; min-height: 2000px; }
+  /* Lift the 3D card so it clears the story heading and copy below it. */
+  .experience-card-stage { transform: translateY(-42px); }
   .experience-scroll-sticky { min-height: 620px; padding: 17px 5% 18px; }
   .experience-scroll-hint { font-size: 8px; }
   .experience-card-stage { width: min(78vw, 340px); min-width: 245px; }
