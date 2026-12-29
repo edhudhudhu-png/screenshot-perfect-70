@@ -117,6 +117,8 @@ function GuestAccountPage() {
     setBusy(true); setError(''); setMessage('');
     try {
       if (mode === 'register') {
+        if (profile.full_name.trim().length < 3) throw new Error('Informe seu nome completo.');
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) throw new Error('Digite um e-mail válido.');
         if (password.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
         if (password !== passwordConfirm) throw new Error('As senhas não coincidem.');
         if (!termsAccepted) throw new Error('Você precisa aceitar os Termos de Uso e a Política de Privacidade.');
@@ -216,7 +218,7 @@ function GuestAccountPage() {
   return (
     <main className="guest-account-page">
       <Link to="/" className="guest-back"><ArrowLeft size={16}/> Voltar ao Vila Lamour</Link>
-      {mode === 'register' && !session ? (
+      {mode === 'register' && !session && isSupabaseConfigured ? (
         <section className="guest-signup-card" aria-label="Criar conta Vila Lamour">
           <aside className="guest-signup-welcome">
             <div className="guest-signup-glow guest-signup-glow--one"/>
