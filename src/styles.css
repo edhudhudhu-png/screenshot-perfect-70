@@ -1784,3 +1784,48 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .explore-pill, .explore-pill::before, .explore-pill__track, .explore-pill__icon { transition: none; }
   .explore-pill:hover { transform: none; }
 }
+
+/* Mobile/tablet experience layout: keep the 3D card clear of its story copy. */
+@media (max-width: 900px) {
+  .experience-card-stage {
+    transform: translateY(-88px);
+  }
+
+  .experience-story-copy {
+    bottom: 3%;
+  }
+}
+
+@media (max-width: 520px) {
+  .experience-card-stage {
+    transform: translateY(-92px);
+  }
+
+  .experience-story-copy {
+    bottom: 2.5%;
+    padding-inline: 4px;
+  }
+
+  .experience-story-copy h3 {
+    margin-bottom: 6px;
+    line-height: 1.04;
+  }
+
+  .experience-story-copy p {
+    max-width: 34ch;
+  }
+}
+
+@media (max-width: 380px) {
+  .experience-card-stage {
+    transform: translateY(-82px);
+  }
+
+  .experience-story-copy h3 {
+    font-size: 28px;
+  }
+
+  .experience-story-tags {
+    gap: 7px;
+  }
+}
