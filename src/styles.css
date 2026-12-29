@@ -1910,3 +1910,103 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
   .checkin-calendar, .checkin-calendar__grid { animation: none !important; }
   .checkin-calendar__grid > button, .checkin-calendar__month-nav button { transition: none; }
 }
+
+
+/* Vila Lamour — guest registration layout */
+.guest-account-card:has(.signup-layout) {
+  width: min(100%, 1040px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--gold) 40%, transparent);
+  background: transparent;
+  box-shadow: 0 28px 90px color-mix(in oklch, var(--brand-midnight) 32%, transparent);
+}
+.guest-account-card:has(.signup-layout) > .guest-account-mark,
+.guest-account-card:has(.signup-layout) > .guest-account-eyebrow { display: none; }
+.signup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  min-height: 680px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.signup-welcome {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 38px;
+  overflow: hidden;
+  padding: clamp(30px, 4vw, 48px);
+  background:
+    radial-gradient(circle at 100% 100%, color-mix(in oklch, var(--gold) 22%, transparent), transparent 34%),
+    linear-gradient(155deg, color-mix(in oklch, var(--brand-midnight) 94%, #172238), var(--brand-midnight));
+  color: var(--brand-ivory);
+}
+.signup-welcome::before {
+  position: absolute;
+  z-index: -1;
+  right: -105px;
+  bottom: -115px;
+  width: 290px;
+  height: 290px;
+  border: 1px solid color-mix(in oklch, var(--gold) 28%, transparent);
+  border-radius: 50%;
+  content: "";
+}
+.signup-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--brand-ivory); font-size: 17px; letter-spacing: .12em; }
+.signup-brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in oklch, var(--gold) 18%, transparent); color: var(--gold); }
+.signup-welcome-copy { max-width: 390px; }
+.signup-kicker { color: var(--gold); font-size: 9px; font-weight: 600; letter-spacing: .2em; }
+.signup-welcome-copy h1 { margin-top: 18px; color: var(--brand-ivory); font: 400 clamp(31px, 3.3vw, 43px)/1.12 var(--font-display); letter-spacing: -.025em; text-align: left; }
+.signup-welcome-copy p { max-width: 340px; margin-top: 17px; color: color-mix(in oklch, var(--brand-ivory) 75%, transparent); font-size: 13px; line-height: 1.8; }
+.signup-welcome-copy ul { display: grid; gap: 17px; margin-top: 35px; padding: 0; list-style: none; }
+.signup-welcome-copy li { display: flex; align-items: center; gap: 12px; color: color-mix(in oklch, var(--brand-ivory) 92%, transparent); font-size: 12px; }
+.signup-welcome-copy li > span { width: 25px; height: 25px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 50%; background: color-mix(in oklch, var(--gold) 18%, transparent); color: var(--gold); }
+.signup-aside-footer { padding-top: 22px; border-top: 1px solid color-mix(in oklch, var(--brand-ivory) 17%, transparent); color: color-mix(in oklch, var(--brand-ivory) 70%, transparent); font-size: 12px; }
+.signup-aside-footer button { margin-left: 5px; border: 0; background: none; color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.signup-form-panel { padding: clamp(28px, 4vw, 48px); }
+.signup-form-heading h2 { margin-top: 10px; color: var(--primary); font: 400 34px/1.15 var(--font-display); }
+.signup-form-heading p { margin-top: 7px; color: var(--muted-foreground); font-size: 12px; }
+.signup-google-button { width: 100%; min-height: 46px; margin-top: 25px; display: flex; align-items: center; justify-content: center; gap: 11px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); font-size: 12px; font-weight: 600; transition: background .2s, border-color .2s; cursor: pointer; }
+.signup-google-button:hover { border-color: var(--gold); background: color-mix(in oklch, var(--brand-ivory) 45%, var(--background)); }
+.signup-google-button:disabled { opacity: .55; cursor: wait; }
+.signup-google-button svg { width: 17px; height: 17px; }
+.signup-divider { display: flex; align-items: center; gap: 13px; margin: 19px 0; color: var(--muted-foreground); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+.signup-divider::before, .signup-divider::after { height: 1px; flex: 1; background: var(--border); content: ""; }
+.signup-form { gap: 13px; }
+.signup-form label { gap: 6px; font-size: 11px; font-weight: 600; }
+.signup-form .guest-input-wrap { min-height: 43px; gap: 9px; padding: 0 11px; border-radius: 7px; background: color-mix(in oklch, var(--brand-ivory) 35%, var(--background)); }
+.signup-form .guest-input-wrap input { height: 41px; font-size: 12px; }
+.signup-form .guest-input-wrap input::placeholder { color: color-mix(in oklch, var(--muted-foreground) 72%, transparent); }
+.signup-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.signup-field-row > label { min-width: 0; }
+.signup-optional { color: var(--muted-foreground); font-size: 9px; font-weight: 400; }
+.signup-strength { margin-top: -3px; }
+.signup-strength > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.signup-strength > div span { height: 4px; border-radius: 5px; background: color-mix(in oklch, var(--foreground) 12%, transparent); transition: background .2s; }
+.signup-strength > div span.is-filled { background: var(--gold); }
+.signup-strength small { display: block; margin-top: 6px; color: var(--muted-foreground); font-size: 10px; }
+.signup-terms { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 9px !important; padding-top: 2px; color: var(--muted-foreground) !important; font-size: 10px !important; font-weight: 400 !important; line-height: 1.6; cursor: pointer; }
+.signup-terms input { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--gold); }
+.signup-terms a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.signup-submit { min-height: 48px; margin-top: 0; border-color: var(--brand-midnight); border-radius: 7px; background: var(--brand-midnight); color: var(--brand-ivory); }
+.signup-submit:hover { background: color-mix(in oklch, var(--brand-midnight) 88%, var(--gold)); }
+.guest-account-card:has(.signup-layout) .guest-feedback { margin: 0; border-top: 1px solid var(--border); }
+@media (max-width: 760px) {
+  .guest-account-card:has(.signup-layout) { width: min(100%, 560px); }
+  .signup-layout { grid-template-columns: 1fr; min-height: 0; }
+  .signup-welcome { gap: 25px; padding: 25px 26px; }
+  .signup-welcome-copy h1 { max-width: 440px; font-size: 31px; }
+  .signup-welcome-copy p { margin-top: 10px; }
+  .signup-welcome-copy ul { grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+  .signup-welcome-copy li { font-size: 11px; }
+  .signup-aside-footer { padding-top: 15px; }
+  .signup-form-panel { padding: 27px 24px 30px; }
+}
+@media (max-width: 430px) {
+  .signup-field-row { grid-template-columns: 1fr; gap: 13px; }
+  .signup-form-panel { padding-inline: 19px; }
+  .signup-welcome { padding-inline: 22px; }
+}
