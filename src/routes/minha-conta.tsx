@@ -120,7 +120,6 @@ function GuestAccountPage() {
         if (password.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
         if (password !== passwordConfirm) throw new Error('As senhas não coincidem.');
         if (!termsAccepted) throw new Error('Você precisa aceitar os Termos de Uso e a Política de Privacidade.');
-        if (!profile.birth_date) throw new Error('Informe sua data de nascimento para concluir o cadastro.');
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -272,12 +271,13 @@ function GuestAccountPage() {
         ) : mode === 'register' ? (
           <section className="signup-layout">
             <aside className="signup-welcome">
-              <div className="signup-brand">
-                <span className="signup-brand-mark"><ShieldCheck size={19}/></span>
-                <span>VILA LAMOUR</span>
-              </div>
-              <div className="signup-welcome-copy">
-                <span className="signup-kicker">O TEMPO É SEU</span>
+              <div className="signup-welcome-decoration signup-welcome-decoration--one"/>
+              <div className="signup-welcome-decoration signup-welcome-decoration--two"/>
+              <div className="signup-welcome-content">
+                <div className="signup-brand">
+                  <span className="signup-brand-mark"><ShieldCheck size={19}/></span>
+                  <span>VILA LAMOUR</span>
+                </div>
                 <h1>Comece sua jornada em poucos segundos.</h1>
                 <p>Crie sua conta gratuita para gerenciar reservas, acompanhar históricos e receber benefícios exclusivos.</p>
                 <ul>
@@ -288,36 +288,49 @@ function GuestAccountPage() {
               </div>
               <div className="signup-aside-footer">Já tem uma conta? <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }}>Entrar agora</button></div>
             </aside>
-            <div className="signup-form-panel">
+
+            <main className="signup-form-panel">
               <div className="signup-form-heading">
-                <span className="signup-kicker">BEM-VINDO À VILA LAMOUR</span>
                 <h2>Criar conta</h2>
                 <p>Preencha os dados abaixo para se cadastrar.</p>
               </div>
+
               <button type="button" className="signup-google-button" onClick={() => void signInWithGoogle()} disabled={busy}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.72-.06-1.42-.19-2.09H12v3.96h5.38a4.6 4.6 0 0 1-2 3.02v2.46h3.24c1.9-1.75 2.98-4.33 2.98-7.35Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.24-2.46c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.75-5.59-4.1H3.06v2.54A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.98a6 6 0 0 1 0-3.96V7.48H3.06a10 10 0 0 0 0 9.04l3.35-2.54Z"/><path fill="#EA4335" d="M12 5.92c1.47 0 2.79.5 3.83 1.5l2.87-2.87C16.95 2.94 14.7 2 12 2a10 10 0 0 0-8.94 5.48l3.35 2.54c.79-2.35 2.99-4.1 5.59-4.1Z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
                 Continuar com Google
               </button>
+
               <div className="signup-divider"><span>ou com e-mail</span></div>
+
               <form className="guest-form signup-form" onSubmit={submit}>
-                <label>Nome completo<div className="guest-input-wrap"><UserRound size={16}/><input required value={profile.full_name} onChange={e => setProfile(v => ({ ...v, full_name: e.target.value }))} autoComplete="name" placeholder="Seu nome completo"/></div></label>
-                <label>E-mail<div className="guest-input-wrap"><Mail size={16}/><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com"/></div></label>
+                <label>Nome completo
+                  <input type="text" required minLength={3} value={profile.full_name} onChange={e => setProfile(v => ({ ...v, full_name: e.target.value }))} autoComplete="name" placeholder="Ex.: Maria Silva"/>
+                </label>
+                <label>E-mail
+                  <input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@exemplo.com"/>
+                </label>
                 <div className="signup-field-row">
-                  <label>Telefone <span className="signup-optional">Opcional</span><div className="guest-input-wrap"><input value={profile.phone} onChange={e => setProfile(v => ({ ...v, phone: e.target.value }))} autoComplete="tel" inputMode="tel" placeholder="(00) 00000-0000"/></div></label>
-                  <label>Data de nascimento<div className="guest-input-wrap"><CalendarDays size={16}/><input type="date" required max={new Date().toISOString().slice(0, 10)} value={profile.birth_date} onChange={e => setProfile(v => ({ ...v, birth_date: e.target.value }))} autoComplete="bday"/></div></label>
-                </div>
-                <div className="signup-field-row">
-                  <label>Senha<div className="guest-input-wrap"><LockKeyhole size={16}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="Mínimo de 8 caracteres"/><button type="button" className="guest-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>
-                  <label>Confirmar senha<div className="guest-input-wrap"><LockKeyhole size={16}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} autoComplete="new-password" placeholder="Repita sua senha"/></div></label>
+                  <label>Senha
+                    <div className="signup-password-field">
+                      <input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="Mínimo 8 caracteres"/>
+                      <button type="button" className="guest-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button>
+                    </div>
+                  </label>
+                  <label>Confirmar senha
+                    <input type={showPassword ? 'text' : 'password'} required minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} autoComplete="new-password" placeholder="Repita a senha"/>
+                  </label>
                 </div>
                 <div className="signup-strength" aria-live="polite">
-                  <div>{[0,1,2,3].map(index => <span key={index} className={password.length >= 8 && (index === 0 || (index === 1 && /[A-Z0-9]/.test(password)) || (index === 2 && /[^A-Za-z0-9]/.test(password)) || (index === 3 && password.length >= 12)) ? 'is-filled' : ''}/>)}</div>
-                  <small>{password.length === 0 ? 'Força da senha: digite ao menos 8 caracteres' : password.length < 8 ? 'Força da senha: muito curta' : password.length >= 12 && /[A-Z0-9]/.test(password) && /[^A-Za-z0-9]/.test(password) ? 'Força da senha: forte' : /[A-Z0-9]/.test(password) ? 'Força da senha: boa' : 'Força da senha: média'}</small>
+                  <div>{[0,1,2,3].map(index => <span key={index} className={password.length >= 8 && (index === 0 || (index === 1 && /[A-Z]/.test(password)) || (index === 2 && /[0-9]/.test(password)) || (index === 3 && /[^A-Za-z0-9]/.test(password)) ? 'is-filled' : ''}/>)}</div>
+                  <small>{password.length === 0 ? 'Força da senha: digite ao menos 8 caracteres' : password.length < 8 ? 'Força da senha: muito curta' : password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password) ? 'Força da senha: forte' : 'Força da senha: média'}</small>
                 </div>
-                <label className="signup-terms"><input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)}/><span>Concordo com os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>.</span></label>
+                <label className="signup-terms">
+                  <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)}/>
+                  <span>Concordo com os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>.</span>
+                </label>
                 <button className="guest-primary-button signup-submit" disabled={busy}>{busy ? 'Criando sua conta...' : 'Criar minha conta'} <ArrowRight size={16}/></button>
               </form>
-            </div>
+            </main>
           </section>
         ) : (
           <>
