@@ -154,18 +154,23 @@ export function ScrollFrameSequence() {
           joined.set(value, pendingBytes.byteLength);
           pendingBytes = joined;
 
-          while (pendingBytes.byteLength >= 30) {
-            const header = new DataView(pendingBytes.buffer, pendingBytes.byteOffset, pendingBytes.byteLength);
+          let consumedBytes = 0;
+          while (pendingBytes.byteLength - consumedBytes >= 30) {
+            const header = new DataView(
+              pendingBytes.buffer,
+              pendingBytes.byteOffset + consumedBytes,
+              pendingBytes.byteLength - consumedBytes,
+            );
             if (header.getUint32(0, true) !== 0x04034b50) break;
 
             const method = header.getUint16(8, true);
             const compressedSize = header.getUint32(18, true);
             const nameLength = header.getUint16(26, true);
             const extraLength = header.getUint16(28, true);
-            const dataStart = 30 + nameLength + extraLength;
+            const dataStart = consumedBytes + 30 + nameLength + extraLength;
             if (pendingBytes.byteLength < dataStart) break;
 
-            const name = decoder.decode(pendingBytes.subarray(30, 30 + nameLength));
+            const name = decoder.decode(pendingBytes.subarray(consumedBytes + 30, consumedBytes + 30 + nameLength));
             const dataEnd = dataStart + compressedSize;
             if (pendingBytes.byteLength < dataEnd) break;
 
@@ -184,8 +189,9 @@ export function ScrollFrameSequence() {
               earlyFirstImagePromise.catch(error => console.error('[Vila Lamour] Primeiro frame:', error));
             }
 
-            pendingBytes = pendingBytes.slice(dataEnd);
+            consumedBytes = dataEnd;
           }
+          if (consumedBytes > 0) pendingBytes = pendingBytes.slice(consumedBytes);
         }
       } else {
         const buffer = await response.arrayBuffer();
