@@ -2027,7 +2027,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .guest-login-main { flex:1; display:flex; align-items:center; justify-content:center; padding:26px 18px 38px; }
 .guest-login-card {
   width:min(100%,460px); padding:42px  min(9%,44px) 36px; border:1px solid rgba(175,78,46,.18);
-  border-radius:0; background:#fdf3e7; color:#111;
+  border-radius:16px; background:#fdf3e7; color:#111;
   box-shadow:0 32px 80px -24px rgba(17,17,17,.45);
 }
 .guest-login-card-heading { margin:0 0 28px; text-align:center; }
@@ -2037,7 +2037,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .guest-login-description { max-width:330px; margin:13px auto 0; color:rgba(17,17,17,.78); font-size:12px; line-height:1.7; }
 .guest-login-form { display:flex; flex-direction:column; gap:17px; }
 .guest-login-form label { display:flex; flex-direction:column; gap:8px; color:rgba(17,17,17,.88); font-size:12px; font-weight:500; }
-.guest-login-input-wrap { position:relative; min-height:48px; display:flex; align-items:center; gap:10px; padding:0 13px; border:1px solid rgba(175,78,46,.28); background:rgba(255,255,255,.55); color:rgba(17,17,17,.58); transition:all .2s ease; }
+.guest-login-input-wrap { position:relative; min-height:48px; display:flex; align-items:center; gap:10px; padding:0 13px; border:1px solid rgba(175,78,46,.28); border-radius:8px; background:rgba(255,255,255,.55); color:rgba(17,17,17,.58); transition:all .2s ease; }
 .guest-login-input-wrap:focus-within { border-color:#af4e2e; background:#fff; box-shadow:0 0 0 3px rgba(175,78,46,.15); }
 .guest-login-input-wrap input { width:100%; min-width:0; height:46px; padding:0; border:0; outline:0; background:transparent; color:#111; font-size:12px; }
 .guest-login-input-wrap input::placeholder { color:#8b8178; opacity:1; }
@@ -2046,7 +2046,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 .guest-login-forgot-row { display:flex; justify-content:flex-end; margin-top:-9px; }
 .guest-login-forgot-row button { padding:0; border:0; background:transparent; color:#af4e2e; font-size:11px; font-weight:500; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
 .guest-login-forgot-row button:hover { color:#8f3d22; }
-.guest-login-submit { width:100%; min-height:48px; margin-top:2px; padding:0 17px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #af4e2e; border-radius:0; background:#af4e2e; color:#faebd9; font-size:11px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; cursor:pointer; box-shadow:0 8px 18px rgba(17,17,17,.10); transition:all .2s ease; }
+.guest-login-submit { width:100%; min-height:48px; margin-top:2px; padding:0 17px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #af4e2e; border-radius:8px; background:#af4e2e; color:#faebd9; font-size:11px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; cursor:pointer; box-shadow:0 8px 18px rgba(17,17,17,.10); transition:all .2s ease; }
 .guest-login-submit:hover:not(:disabled) { border-color:#8f3d22; background:#8f3d22; transform:translateY(-1px); }
 .guest-login-submit:active { transform:translateY(0) scale(.99); }
 .guest-login-submit:disabled { opacity:.6; cursor:wait; }
