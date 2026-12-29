@@ -269,69 +269,30 @@ function GuestAccountPage() {
             <button className="guest-text-button" onClick={signOut}>Sair da conta</button>
           </>
         ) : mode === 'register' ? (
-          <section className="signup-layout">
-            <aside className="signup-welcome">
-              <div className="signup-welcome-decoration signup-welcome-decoration--one"/>
-              <div className="signup-welcome-decoration signup-welcome-decoration--two"/>
-              <div className="signup-welcome-content">
-                <div className="signup-brand">
-                  <span className="signup-brand-mark"><ShieldCheck size={19}/></span>
-                  <span>VILA LAMOUR</span>
-                </div>
-                <h1>Comece sua jornada em poucos segundos.</h1>
-                <p>Crie sua conta gratuita para gerenciar reservas, acompanhar históricos e receber benefícios exclusivos.</p>
-                <ul>
-                  <li><span><Check size={14}/></span>Reservas e check-in mais rápidos</li>
-                  <li><span><Check size={14}/></span>Histórico completo sempre à mão</li>
-                  <li><span><Check size={14}/></span>Seus dados protegidos com segurança</li>
-                </ul>
-              </div>
-              <div className="signup-aside-footer">Já tem uma conta? <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }}>Entrar agora</button></div>
-            </aside>
-
-            <main className="signup-form-panel">
-              <div className="signup-form-heading">
-                <h2>Criar conta</h2>
-                <p>Preencha os dados abaixo para se cadastrar.</p>
-              </div>
-
-              <button type="button" className="signup-google-button" onClick={() => void signInWithGoogle()} disabled={busy}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
-                Continuar com Google
-              </button>
-
-              <div className="signup-divider"><span>ou com e-mail</span></div>
-
-              <form className="guest-form signup-form" onSubmit={submit}>
-                <label>Nome completo
-                  <input type="text" required minLength={3} value={profile.full_name} onChange={e => setProfile(v => ({ ...v, full_name: e.target.value }))} autoComplete="name" placeholder="Ex.: Maria Silva"/>
-                </label>
-                <label>E-mail
-                  <input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@exemplo.com"/>
-                </label>
-                <div className="signup-field-row">
-                  <label>Senha
-                    <div className="signup-password-field">
-                      <input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="Mínimo 8 caracteres"/>
-                      <button type="button" className="guest-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button>
-                    </div>
-                  </label>
-                  <label>Confirmar senha
-                    <input type={showPassword ? 'text' : 'password'} required minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} autoComplete="new-password" placeholder="Repita a senha"/>
-                  </label>
-                </div>
-                <div className="signup-strength" aria-live="polite">
-                  <div>{[0,1,2,3].map(index => <span key={index} className={password.length >= 8 && (index === 0 || (index === 1 && /[A-Z]/.test(password)) || (index === 2 && /[0-9]/.test(password)) || (index === 3 && /[^A-Za-z0-9]/.test(password)) ? 'is-filled' : ''}/>)}</div>
-                  <small>{password.length === 0 ? 'Força da senha: digite ao menos 8 caracteres' : password.length < 8 ? 'Força da senha: muito curta' : password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password) ? 'Força da senha: forte' : 'Força da senha: média'}</small>
-                </div>
-                <label className="signup-terms">
-                  <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)}/>
-                  <span>Concordo com os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>.</span>
-                </label>
-                <button className="guest-primary-button signup-submit" disabled={busy}>{busy ? 'Criando sua conta...' : 'Criar minha conta'} <ArrowRight size={16}/></button>
-              </form>
-            </main>
-          </section>
+          <>
+            <h1>Crie sua conta.</h1>
+            <p className="guest-account-intro">Cadastre-se para acompanhar suas hospedagens e ter tudo em um só lugar.</p>
+            <form className="guest-form guest-register-form" onSubmit={submit}>
+              <label>Nome completo
+                <div className="guest-input-wrap"><UserRound size={17}/><input type="text" required minLength={3} value={profile.full_name} onChange={e => setProfile(v => ({ ...v, full_name: e.target.value }))} autoComplete="name" placeholder="Seu nome completo"/></div>
+              </label>
+              <label>E-mail
+                <div className="guest-input-wrap"><Mail size={17}/><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com"/></div>
+              </label>
+              <label>Senha
+                <div className="guest-input-wrap"><LockKeyhole size={17}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="Mínimo de 8 caracteres"/><button type="button" className="guest-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+              </label>
+              <label>Confirmar senha
+                <div className="guest-input-wrap"><LockKeyhole size={17}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} autoComplete="new-password" placeholder="Digite a senha novamente"/></div>
+              </label>
+              <label className="guest-register-terms">
+                <input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)}/>
+                <span>Concordo com os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>.</span>
+              </label>
+              <button className="guest-primary-button" disabled={busy}>{busy ? 'Criando sua conta...' : 'Criar minha conta'} <ArrowRight size={16}/></button>
+            </form>
+            <p className="guest-switch">Já tem uma conta? <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }}>Entrar</button></p>
+          </>
         ) : (
           <>
             <h1>Sua próxima estadia começa aqui.</h1>
