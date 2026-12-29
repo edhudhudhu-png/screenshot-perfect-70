@@ -1829,3 +1829,75 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
     gap: 7px;
   }
 }
+
+
+/* Vila Lamour — calendário de check-in inspirado no modelo de referência */
+.stay-checkin-field { position: relative; }
+.stay-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+.stay-date-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stay-search-trigger svg { flex: 0 0 auto; transition: transform .2s ease; }
+.stay-search-trigger svg.is-rotated { transform: rotate(180deg); }
+.checkin-calendar {
+  position: absolute; z-index: 60; top: calc(100% + 18px); left: 50%; transform: translateX(-50%);
+  width: min(390px, calc(100vw - 30px)); overflow: hidden; border: 1px solid color-mix(in oklch, var(--brand-cream) 24%, transparent);
+  border-radius: 20px; background: var(--brand-ivory); color: var(--brand-black);
+  box-shadow: 0 24px 70px color-mix(in oklch, var(--brand-midnight) 28%, transparent); text-align: left;
+  animation: checkin-calendar-in .24s ease both;
+}
+.checkin-calendar__header { position: relative; padding: 20px 20px 17px; color: var(--brand-ivory); background: linear-gradient(135deg, var(--brand-midnight), #10131f 78%); }
+.checkin-calendar__heading { display: flex; flex-direction: column; gap: 3px; padding-right: 34px; }
+.checkin-calendar__eyebrow { color: var(--brand-cream); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; }
+.checkin-calendar__heading strong { font-family: var(--font-display); font-size: 23px; font-weight: 400; }
+.checkin-calendar__heading > span:last-child { color: color-mix(in oklch, var(--brand-ivory) 68%, transparent); font-size: 10px; }
+.checkin-calendar__close { position: absolute; top: 18px; right: 18px; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid color-mix(in oklch, var(--brand-cream) 30%, transparent); border-radius: 50%; color: var(--brand-ivory); background: transparent; }
+.checkin-calendar__selected { display: flex; flex-direction: column; gap: 4px; margin-top: 15px; padding: 10px 13px; border: 1px solid color-mix(in oklch, var(--brand-cream) 22%, transparent); border-radius: 11px; background: color-mix(in oklch, var(--brand-ivory) 5%, transparent); }
+.checkin-calendar__selected span { color: var(--brand-cream); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; }
+.checkin-calendar__selected strong { color: var(--brand-ivory); font-size: 13px; font-weight: 500; }
+.checkin-calendar__body { padding: 16px 18px 13px; }
+.checkin-calendar__presets { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.checkin-calendar__presets button { padding: 6px 11px; border: 1px solid color-mix(in oklch, var(--brand-midnight) 15%, transparent); border-radius: 999px; color: var(--brand-midnight); background: white; font-size: 9px; font-weight: 600; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.checkin-calendar__presets button:hover, .checkin-calendar__presets button.is-active { border-color: var(--brand-terracotta); color: var(--brand-terracotta); background: color-mix(in oklch, var(--brand-terracotta) 8%, white); }
+.checkin-calendar__month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.checkin-calendar__month-nav h3 { margin: 0; color: var(--brand-midnight); font-family: var(--font-display); font-size: 18px; font-weight: 400; text-transform: capitalize; }
+.checkin-calendar__month-nav button { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid color-mix(in oklch, var(--brand-midnight) 15%, transparent); border-radius: 9px; color: var(--brand-midnight); background: white; transition: background .2s ease, transform .2s ease; }
+.checkin-calendar__month-nav button:hover:not(:disabled) { background: color-mix(in oklch, var(--brand-cream) 24%, white); transform: scale(1.04); }
+.checkin-calendar__month-nav button:disabled { opacity: .3; cursor: not-allowed; }
+.checkin-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; animation: checkin-month-in .22s ease both; }
+.checkin-calendar__grid > span:not(.empty-day) { display: grid; min-height: 26px; place-items: center; color: color-mix(in oklch, var(--brand-midnight) 52%, transparent); font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+.checkin-calendar__grid > span.weekend { color: var(--brand-terracotta); }
+.checkin-calendar__grid > button { display: grid; min-width: 0; aspect-ratio: 1.12; place-items: center; border: 1px solid transparent; border-radius: 10px; color: var(--brand-midnight); background: transparent; font-size: 11px; transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease; }
+.checkin-calendar__grid > button:hover:not(:disabled) { border-color: color-mix(in oklch, var(--brand-terracotta) 40%, transparent); background: color-mix(in oklch, var(--brand-cream) 25%, white); transform: translateY(-1px); }
+.checkin-calendar__grid > button.is-today:not(.is-selected) { border-color: var(--brand-cream); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--brand-cream) 55%, transparent); }
+.checkin-calendar__grid > button.is-selected { border-color: var(--brand-terracotta); color: white; background: var(--brand-terracotta); box-shadow: 0 4px 12px color-mix(in oklch, var(--brand-terracotta) 28%, transparent); font-weight: 700; }
+.checkin-calendar__grid > button:disabled { color: color-mix(in oklch, var(--brand-midnight) 25%, transparent); cursor: not-allowed; text-decoration: line-through; }
+.checkin-calendar__legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 13px; color: color-mix(in oklch, var(--brand-midnight) 65%, transparent); font-size: 9px; }
+.checkin-calendar__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.checkin-calendar__legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.checkin-calendar__legend .selected-dot { background: var(--brand-terracotta); }
+.checkin-calendar__legend .today-dot { border: 1.5px solid var(--brand-cream); }
+.checkin-calendar__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 15px; border-top: 1px solid color-mix(in oklch, var(--brand-midnight) 12%, transparent); background: color-mix(in oklch, var(--brand-cream) 9%, white); }
+.checkin-calendar__clear, .checkin-calendar__confirm { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 37px; padding: 0 13px; border-radius: 9px; font-size: 10px; font-weight: 600; transition: transform .2s ease, background .2s ease, opacity .2s ease; }
+.checkin-calendar__clear { border: 1px solid color-mix(in oklch, var(--brand-midnight) 17%, transparent); color: var(--brand-midnight); background: transparent; }
+.checkin-calendar__confirm { border: 1px solid var(--brand-terracotta); color: white; background: var(--brand-terracotta); }
+.checkin-calendar__confirm:hover:not(:disabled), .checkin-calendar__clear:hover { transform: translateY(-1px); }
+.checkin-calendar__confirm:disabled { opacity: .35; cursor: not-allowed; }
+@keyframes checkin-calendar-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.985); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes checkin-month-in { from { opacity: .45; transform: translateX(9px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-width: 900px) {
+  .stay-checkin-field { grid-column: 1 / 2; }
+  .stay-checkin-field .checkin-calendar { left: 0; transform: none; }
+  @keyframes checkin-calendar-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+}
+@media (max-width: 520px) {
+  .stay-checkin-field { grid-column: auto; }
+  .stay-checkin-field .checkin-calendar { left: 50%; transform: translateX(-50%); }
+  @keyframes checkin-calendar-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.985); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+  .checkin-calendar__body { padding: 14px 13px 12px; }
+  .checkin-calendar__grid { gap: 3px; }
+  .checkin-calendar__grid > button { border-radius: 8px; font-size: 10px; }
+  .checkin-calendar__footer { padding: 11px 13px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkin-calendar, .checkin-calendar__grid { animation: none !important; }
+  .checkin-calendar__grid > button, .checkin-calendar__month-nav button { transition: none; }
+}
