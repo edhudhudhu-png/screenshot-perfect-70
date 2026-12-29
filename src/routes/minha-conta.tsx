@@ -279,67 +279,6 @@ function GuestAccountPage() {
           </div>
         </section>
       ) : (
-      {mode === 'login' && !session && isSupabaseConfigured ? (
-        <div className="guest-login-shell">
-          <header className="guest-login-header">
-            <Link to="/" className="guest-login-brand" aria-label="Vila Lamour — início">
-              <span>VILA LAMOUR</span>
-              <small>O TEMPO É SEU</small>
-            </Link>
-            <nav className="guest-login-nav" aria-label="Navegação principal">
-              <Link to="/">Início</Link>
-              <a href="/#destinos">Destinos</a>
-              <a href="/#experiencias">Experiências</a>
-              <a href="/#sobre">Sobre nós</a>
-            </nav>
-            <div className="guest-login-actions">
-              <span>PT</span>
-              <Link to="/" className="guest-login-reserve">Reservar <span aria-hidden="true">↗</span></Link>
-            </div>
-          </header>
-
-          <main className="guest-login-main">
-            <section className="guest-login-card" aria-label="Entrar na minha conta">
-              <div className="guest-login-card-heading">
-                <p className="guest-login-card-brand">VILA LAMOUR</p>
-                <p className="guest-login-card-eyebrow">HOSPITALIDADE PARA ESTAR PRESENTE</p>
-                <h1>Sua próxima estadia começa aqui.</h1>
-                <p className="guest-login-description">Entre para acessar seus dados e acompanhar suas hospedagens.</p>
-              </div>
-
-              <form className="guest-login-form" onSubmit={submit} noValidate>
-                <label>
-                  E-mail
-                  <span className="guest-login-input-wrap">
-                    <Mail size={17} aria-hidden="true"/>
-                    <input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com"/>
-                  </span>
-                </label>
-                <label>
-                  Senha
-                  <span className="guest-login-input-wrap">
-                    <LockKeyhole size={17} aria-hidden="true"/>
-                    <input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" placeholder="Mínimo de 8 caracteres"/>
-                    <button type="button" className="guest-login-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
-                  </span>
-                </label>
-                <div className="guest-login-forgot-row">
-                  <button type="button" onClick={() => { setMode('recovery'); setError(''); setMessage(''); }}>Esqueceu sua senha?</button>
-                </div>
-                <button className="guest-login-submit" disabled={busy}>
-                  <span>{busy ? 'Aguarde...' : 'ENTRAR NA MINHA CONTA'}</span>
-                  <ArrowRight size={17}/>
-                </button>
-              </form>
-
-              <p className="guest-login-switch">Ainda não tem uma conta? <button type="button" onClick={() => { setMode('register'); setError(''); setMessage(''); }}>Cadastre-se</button></p>
-              {error && <p className="guest-login-feedback is-error" role="alert">{error}</p>}
-              {message && <p className="guest-login-feedback" role="status">{message}</p>}
-              <footer className="guest-login-card-footer">O TEMPO É SEU.</footer>
-            </section>
-          </main>
-        </div>
-      ) : (
       <section className="guest-account-card">
         <div className="guest-account-mark">VILA LAMOUR</div>
         <div className="guest-account-eyebrow">HOSPITALIDADE PARA ESTAR PRESENTE</div>
