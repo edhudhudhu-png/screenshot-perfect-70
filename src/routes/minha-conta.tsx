@@ -350,7 +350,6 @@ function GuestAccountPage() {
         <div className="guest-account-foot">O TEMPO É SEU.</div>
       </section>
       )}
-      )}
     </main>
   );
 }
