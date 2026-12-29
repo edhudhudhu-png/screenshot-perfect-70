@@ -217,7 +217,6 @@ function GuestAccountPage() {
 
   return (
     <main className="guest-account-page">
-      <Link to="/" className="guest-back"><ArrowLeft size={16}/> Voltar ao Vila Lamour</Link>
       {mode === 'register' && !session && isSupabaseConfigured ? (
         <section className="guest-signup-card" aria-label="Criar conta Vila Lamour">
           <aside className="guest-signup-welcome">
@@ -278,6 +277,43 @@ function GuestAccountPage() {
             {message && <p className="guest-signup-feedback" role="status">{message}</p>}
           </div>
         </section>
+      ) : mode === 'login' && !session && isSupabaseConfigured ? (
+        <div className="guest-login-shell">
+          <header className="guest-login-header">
+            <Link to="/" className="guest-login-brand"><span>VILA LAMOUR</span><small>O TEMPO É SEU</small></Link>
+            <nav className="guest-login-nav" aria-label="Navegação principal">
+              <Link to="/">Início</Link>
+              <Link to="/destinos">Destinos</Link>
+              <Link to="/experiencias">Experiências</Link>
+              <Link to="/sobre">Sobre nós</Link>
+            </nav>
+            <div className="guest-login-actions"><span>PT</span><Link to="/destinos" className="guest-login-reserve">Reservar <span aria-hidden="true">↗</span></Link></div>
+          </header>
+          <main className="guest-login-main">
+            <section className="guest-login-card" aria-label="Entrar na sua conta">
+              <div className="guest-login-card-heading">
+                <p className="guest-login-card-brand">VILA LAMOUR</p>
+                <p className="guest-login-card-eyebrow">HOSPITALIDADE PARA ESTAR PRESENTE</p>
+                <h1>Sua próxima estadia começa aqui.</h1>
+                <p className="guest-login-description">Entre para acessar seus dados e acompanhar suas hospedagens.</p>
+              </div>
+              <form className="guest-login-form" onSubmit={submit} noValidate>
+                <label>E-mail
+                  <div className="guest-login-input-wrap"><Mail size={16}/><input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com"/></div>
+                </label>
+                <label>Senha
+                  <div className="guest-login-input-wrap"><LockKeyhole size={16}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" placeholder="Sua senha"/><button type="button" className="guest-login-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+                  <div className="guest-login-forgot-row"><button type="button" onClick={() => { setMode('recovery'); setError(''); setMessage(''); }}>Esqueceu sua senha?</button></div>
+                </label>
+                <button className="guest-login-submit" disabled={busy}><span>{busy ? 'Aguarde...' : 'Entrar na minha conta'}</span><ArrowRight size={17}/></button>
+              </form>
+              <p className="guest-login-switch">Ainda não tem uma conta? <button type="button" onClick={() => { setMode('register'); setError(''); setMessage(''); }}>Cadastre-se</button></p>
+              {error && <p className="guest-login-feedback is-error" role="alert">{error}</p>}
+              {message && <p className="guest-login-feedback" role="status">{message}</p>}
+              <div className="guest-login-card-footer">O TEMPO É SEU.</div>
+            </section>
+          </main>
+        </div>
       ) : (
       <section className="guest-account-card">
         <div className="guest-account-mark">VILA LAMOUR</div>
