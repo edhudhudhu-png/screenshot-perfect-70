@@ -156,21 +156,6 @@ function GuestAccountPage() {
     } finally { setBusy(false); }
   };
 
-  const signInWithGoogle = async () => {
-    if (!supabase) return;
-    setBusy(true); setError(''); setMessage('');
-    try {
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin + '/minha-conta' },
-      });
-      if (oauthError) throw oauthError;
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível continuar com Google.');
-      setBusy(false);
-    }
-  };
-
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase || !session) return;
@@ -242,11 +227,6 @@ function GuestAccountPage() {
               <h2>Criar conta</h2>
               <p>Preencha os dados abaixo para se cadastrar.</p>
             </header>
-            <button type="button" className="guest-signup-google" onClick={() => void signInWithGoogle()} disabled={busy}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
-              {busy ? 'Conectando...' : 'Continuar com Google'}
-            </button>
-            <div className="guest-signup-divider"><span>ou com e-mail</span></div>
             <form className="guest-signup-form" onSubmit={submit} noValidate>
               <label>Nome completo
                 <input type="text" required minLength={3} value={profile.full_name} onChange={e => setProfile(v => ({ ...v, full_name: e.target.value }))} autoComplete="name" placeholder="Ex.: Maria Silva"/>
