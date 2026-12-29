@@ -127,7 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Keep the admin area independent from the public website header and footer. */}
-      {pathname.startsWith('/admin') ? <Outlet /> : <SiteShell><Outlet /></SiteShell>}
+      {pathname.startsWith('/admin') || pathname === '/minha-conta' ? <Outlet /> : <SiteShell><Outlet /></SiteShell>}
     </QueryClientProvider>
   );
 }
