@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound, Star } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound, Star } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -283,11 +283,11 @@ function GuestAccountPage() {
             <Link to="/" className="guest-login-brand"><span>VILA LAMOUR</span><small>O TEMPO É SEU</small></Link>
             <nav className="guest-login-nav" aria-label="Navegação principal">
               <Link to="/">Início</Link>
-              <Link to="/destinos">Destinos</Link>
-              <Link to="/experiencias">Experiências</Link>
-              <Link to="/sobre">Sobre nós</Link>
+              <a href="/#destinos">Destinos</a>
+              <a href="/#experiencias">Experiências</a>
+              <a href="/#sobre">Sobre nós</a>
             </nav>
-            <div className="guest-login-actions"><span>PT</span><Link to="/destinos" className="guest-login-reserve">Reservar <span aria-hidden="true">↗</span></Link></div>
+            <div className="guest-login-actions"><span>PT</span><a href="/#destinos" className="guest-login-reserve">Reservar <span aria-hidden="true">↗</span></a></div>
           </header>
           <main className="guest-login-main">
             <section className="guest-login-card" aria-label="Entrar na sua conta">
