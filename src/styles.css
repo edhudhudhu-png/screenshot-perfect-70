@@ -2001,3 +2001,76 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 @media(prefers-reduced-motion:reduce) {
  .guest-signup-card * { scroll-behavior:auto!important; transition:none!important; }
 }
+
+
+/* Vila Lamour login — faithful to the supplied editorial reference */
+.guest-account-page:has(.guest-login-shell) {
+  display:block;
+  min-height:100svh;
+  padding:0 0 28px;
+  background:linear-gradient(180deg,#4b2318 0%,#7d3620 14%,#af4e2e 40%,#9b4326 100%);
+}
+.guest-login-shell { min-height:calc(100svh - 28px); display:flex; flex-direction:column; }
+.guest-login-header {
+  width:min(100%,1280px); min-height:86px; margin:0 auto; padding:18px 28px;
+  display:flex; align-items:center; justify-content:space-between; gap:22px;
+}
+.guest-login-brand { display:flex; flex-direction:column; gap:5px; flex:0 0 auto; color:#faebd9; text-decoration:none; }
+.guest-login-brand span { font-family:var(--font-display,Georgia,serif); font-size:24px; line-height:1; letter-spacing:.14em; }
+.guest-login-brand small { color:rgba(250,235,217,.72); font-size:9px; letter-spacing:.30em; }
+.guest-login-nav { display:flex; align-items:center; justify-content:center; gap:clamp(16px,2.4vw,34px); }
+.guest-login-nav a { color:rgba(250,235,217,.85); font-size:10px; font-weight:500; letter-spacing:.16em; text-decoration:none; text-transform:uppercase; transition:color .18s ease; }
+.guest-login-nav a:hover { color:#faebd9; }
+.guest-login-actions { display:flex; align-items:center; gap:16px; flex:0 0 auto; color:rgba(250,235,217,.82); font-size:10px; letter-spacing:.14em; }
+.guest-login-reserve { display:inline-flex; align-items:center; gap:9px; padding:11px 17px; border:1px solid rgba(250,235,217,.4); border-radius:999px; background:rgba(175,78,46,.28); color:#faebd9; text-decoration:none; text-transform:uppercase; transition:all .2s ease; }
+.guest-login-reserve:hover { background:#faebd9; color:#111; }
+.guest-login-main { flex:1; display:flex; align-items:center; justify-content:center; padding:26px 18px 38px; }
+.guest-login-card {
+  width:min(100%,460px); padding:42px  min(9%,44px) 36px; border:1px solid rgba(175,78,46,.18);
+  border-radius:0; background:#fdf3e7; color:#111;
+  box-shadow:0 32px 80px -24px rgba(17,17,17,.45);
+}
+.guest-login-card-heading { margin:0 0 28px; text-align:center; }
+.guest-login-card-brand { margin:0; color:#af4e2e; font-family:var(--font-display,Georgia,serif); font-size:27px; line-height:1.15; letter-spacing:.12em; }
+.guest-login-card-eyebrow { margin:7px 0 0; color:rgba(17,17,17,.76); font-size:9px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; }
+.guest-login-card-heading h1 { margin:30px 0 0; color:#af4e2e; font-family:var(--font-display,Georgia,serif); font-size:clamp(29px,4vw,35px); font-weight:400; line-height:1.14; letter-spacing:-.02em; text-align:center; }
+.guest-login-description { max-width:330px; margin:13px auto 0; color:rgba(17,17,17,.78); font-size:12px; line-height:1.7; }
+.guest-login-form { display:flex; flex-direction:column; gap:17px; }
+.guest-login-form label { display:flex; flex-direction:column; gap:8px; color:rgba(17,17,17,.88); font-size:12px; font-weight:500; }
+.guest-login-input-wrap { position:relative; min-height:48px; display:flex; align-items:center; gap:10px; padding:0 13px; border:1px solid rgba(175,78,46,.28); background:rgba(255,255,255,.55); color:rgba(17,17,17,.58); transition:all .2s ease; }
+.guest-login-input-wrap:focus-within { border-color:#af4e2e; background:#fff; box-shadow:0 0 0 3px rgba(175,78,46,.15); }
+.guest-login-input-wrap input { width:100%; min-width:0; height:46px; padding:0; border:0; outline:0; background:transparent; color:#111; font-size:12px; }
+.guest-login-input-wrap input::placeholder { color:#8b8178; opacity:1; }
+.guest-login-input-wrap input:focus { box-shadow:none; }
+.guest-login-eye { flex:0 0 auto; width:28px; height:30px; display:grid; place-items:center; padding:0; border:0; background:transparent; color:#6e5846; cursor:pointer; }
+.guest-login-forgot-row { display:flex; justify-content:flex-end; margin-top:-9px; }
+.guest-login-forgot-row button { padding:0; border:0; background:transparent; color:#af4e2e; font-size:11px; font-weight:500; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+.guest-login-forgot-row button:hover { color:#8f3d22; }
+.guest-login-submit { width:100%; min-height:48px; margin-top:2px; padding:0 17px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #af4e2e; border-radius:0; background:#af4e2e; color:#faebd9; font-size:11px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; cursor:pointer; box-shadow:0 8px 18px rgba(17,17,17,.10); transition:all .2s ease; }
+.guest-login-submit:hover:not(:disabled) { border-color:#8f3d22; background:#8f3d22; transform:translateY(-1px); }
+.guest-login-submit:active { transform:translateY(0) scale(.99); }
+.guest-login-submit:disabled { opacity:.6; cursor:wait; }
+.guest-login-switch { margin:23px 0 0; color:rgba(17,17,17,.78); font-size:11px; text-align:center; }
+.guest-login-switch button { margin-left:4px; padding:0; border:0; background:transparent; color:#af4e2e; font-weight:600; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+.guest-login-feedback { margin-top:15px; padding:11px 13px; border:1px solid rgba(175,78,46,.22); background:rgba(212,163,115,.22); color:#6e5846; font-size:11px; line-height:1.5; }
+.guest-login-feedback.is-error { color:#af4e2e; }
+.guest-login-card-footer { margin-top:29px; padding-top:20px; border-top:1px solid rgba(212,163,115,.55); color:rgba(17,17,17,.72); font-size:9px; font-weight:500; letter-spacing:.25em; text-align:center; }
+@media(max-width:760px) {
+ .guest-login-header { min-height:76px; padding:17px 20px; }
+ .guest-login-nav { display:none; }
+ .guest-login-actions { margin-left:auto; }
+ .guest-login-main { align-items:flex-start; padding:25px 16px 32px; }
+ .guest-login-card { padding:37px 30px 31px; }
+}
+@media(max-width:420px) {
+ .guest-login-header { padding:16px; }
+ .guest-login-brand span { font-size:19px; }
+ .guest-login-brand small { font-size:8px; letter-spacing:.24em; }
+ .guest-login-actions { gap:9px; font-size:9px; }
+ .guest-login-reserve { padding:9px 12px; }
+ .guest-login-card { padding:33px 22px 28px; }
+ .guest-login-card-heading h1 { font-size:30px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .guest-login-shell * { scroll-behavior:auto!important; transition:none!important; }
+}
