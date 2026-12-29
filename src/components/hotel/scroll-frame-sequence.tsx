@@ -84,7 +84,10 @@ export function ScrollFrameSequence() {
 
     const draw = (image: HTMLImageElement, index: number, total: number) => {
       const rect = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+      const maxRatio = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches ? (deviceMemory <= 4 ? 1 : 1.25) : 1.75;
+      const pixelLimitRatio = Math.sqrt(2_500_000 / Math.max(1, rect.width * rect.height));
+      const ratio = Math.min(window.devicePixelRatio || 1, maxRatio, pixelLimitRatio);
       const width = Math.max(1, Math.round(rect.width * ratio));
       const height = Math.max(1, Math.round(rect.height * ratio));
       if (canvas.width !== width || canvas.height !== height) {
@@ -104,16 +107,118 @@ export function ScrollFrameSequence() {
     };
 
     const load = async () => {
-      const response = await fetch('/Camera_moving_through_hotel_door_c59c9e6e_frames.zip');
+      const response = await fetch('/Camera_moving_through_hotel_door_c59c9e6e_frames.zip', { cache: 'force-cache' });
       if (!response.ok) throw new Error('Não foi possível carregar a sequência de frames.');
-      const frames = extractFrames(await response.arrayBuffer());
-      if (!frames.length) throw new Error('Nenhum frame foi encontrado no arquivo ZIP.');
+
+      const chunks: Uint8Array[] = [];
+      let totalBytes = 0;
+      let pendingBytes = new Uint8Array(0);
+      let earlyFirstImage: HTMLImageElement | null = null;
+      let earlyFirstImagePromise: Promise<HTMLImageElement> | null = null;
+
+      const imageFromFrame = async (frame: Frame) => {
+        const blob = await decodeFrame(frame);
+        const url = URL.createObjectURL(blob);
+        return new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.decoding = 'async';
+          image.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(image);
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Falha ao decodificar um frame da animação.'));
+          };
+          image.src = url;
+        });
+      };
+
+      // Lê o ZIP em fluxo e revela o primeiro frame assim que seus bytes chegam.
+      // O restante do arquivo continua baixando em paralelo para a animação de scroll.
+      if (response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (cancelled) {
+            await reader.cancel();
+            return;
+          }
+          chunks.push(value);
+          totalBytes += value.byteLength;
+
+          const joined = new Uint8Array(pendingBytes.byteLength + value.byteLength);
+          joined.set(pendingBytes);
+          joined.set(value, pendingBytes.byteLength);
+          pendingBytes = joined;
+
+          while (pendingBytes.byteLength >= 30) {
+            const header = new DataView(pendingBytes.buffer, pendingBytes.byteOffset, pendingBytes.byteLength);
+            if (header.getUint32(0, true) !== 0x04034b50) break;
+
+            const method = header.getUint16(8, true);
+            const compressedSize = header.getUint32(18, true);
+            const nameLength = header.getUint16(26, true);
+            const extraLength = header.getUint16(28, true);
+            const dataStart = 30 + nameLength + extraLength;
+            if (pendingBytes.byteLength < dataStart) break;
+
+            const name = decoder.decode(pendingBytes.subarray(30, 30 + nameLength));
+            const dataEnd = dataStart + compressedSize;
+            if (pendingBytes.byteLength < dataEnd) break;
+
+            const match = name.match(/frame_(\d+)\.jpe?g$/i);
+            if (match && !earlyFirstImagePromise) {
+              const frame: Frame = {
+                name,
+                compressed: pendingBytes.slice(dataStart, dataEnd),
+                method,
+              };
+              earlyFirstImagePromise = imageFromFrame(frame).then(image => {
+                earlyFirstImage = image;
+                if (!cancelled) draw(image, 0, 1);
+                return image;
+              });
+              earlyFirstImagePromise.catch(error => console.error('[Vila Lamour] Primeiro frame:', error));
+            }
+
+            pendingBytes = pendingBytes.slice(dataEnd);
+          }
+        }
+      } else {
+        const buffer = await response.arrayBuffer();
+        chunks.push(new Uint8Array(buffer));
+        totalBytes = buffer.byteLength;
+      }
 
       if (cancelled) return;
+      const archive = new Uint8Array(totalBytes);
+      let archiveOffset = 0;
+      for (const chunk of chunks) {
+        archive.set(chunk, archiveOffset);
+        archiveOffset += chunk.byteLength;
+      }
+      const frames = extractFrames(archive.buffer);
+      if (!frames.length) throw new Error('Nenhum frame foi encontrado no arquivo ZIP.');
 
+      if (earlyFirstImagePromise) {
+        try {
+          await earlyFirstImagePromise;
+        } catch {
+          earlyFirstImage = null;
+        }
+      }
+
+      const isSmallScreen = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+      const cacheLimit = isSmallScreen ? 5 : 10;
+      const prefetchAhead = isSmallScreen ? 1 : 3;
       const imageCache = new Map<number, HTMLImageElement>();
       const pendingImages = new Map<number, Promise<HTMLImageElement>>();
+      if (earlyFirstImage) imageCache.set(0, earlyFirstImage);
       let currentFrame = 0;
+
       const loadImage = (index: number) => {
         const cached = imageCache.get(index);
         if (cached) {
@@ -125,39 +230,35 @@ export function ScrollFrameSequence() {
         if (pending) return pending;
         const frame = frames[index];
         if (!frame) return Promise.reject(new Error('Frame inexistente.'));
-        const promise = new Promise<HTMLImageElement>((resolve, reject) => {
-          decodeFrame(frame).then(blob => {
-          const url = URL.createObjectURL(blob);
-          const image = new Image();
-          image.onload = () => {
-            URL.revokeObjectURL(url);
-            imageCache.set(index, image);
-            while (imageCache.size > 10) imageCache.delete(imageCache.keys().next().value as number);
-            pendingImages.delete(index);
-            resolve(image);
-          };
-          image.onerror = () => {
-            URL.revokeObjectURL(url);
-            pendingImages.delete(index);
-            reject(new Error('Falha ao decodificar um frame da animação.'));
-          };
-          image.src = url;
-          }).catch(reject);
+        const promise = imageFromFrame(frame).then(image => {
+          imageCache.set(index, image);
+          while (imageCache.size > cacheLimit) imageCache.delete(imageCache.keys().next().value as number);
+          pendingImages.delete(index);
+          return image;
+        }).catch(error => {
+          pendingImages.delete(index);
+          throw error;
         });
         pendingImages.set(index, promise);
         return promise;
       };
+
       const render = () => {
         const index = Math.max(0, Math.min(frames.length - 1, Math.round(currentFrame)));
-        loadImage(index).then(image => { if (!cancelled && index === Math.round(currentFrame)) draw(image, index, frames.length); }).catch(error => console.error(error));
-        for (let ahead = 1; ahead <= 3; ahead += 1) {
+        loadImage(index).then(image => {
+          if (!cancelled && index === Math.round(currentFrame)) draw(image, index, frames.length);
+        }).catch(error => console.error(error));
+        for (let ahead = 1; ahead <= prefetchAhead; ahead += 1) {
           if (index + ahead < frames.length) loadImage(index + ahead).catch(() => undefined);
         }
       };
 
       await loadImage(0).then(image => draw(image, 0, frames.length));
       if (reducedMotion) return;
-      for (let index = 1; index < Math.min(3, frames.length); index += 1) loadImage(index).catch(() => undefined);
+      for (let index = 1; index < Math.min(prefetchAhead + 1, frames.length); index += 1) {
+        loadImage(index).catch(() => undefined);
+      }
+
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
@@ -177,7 +278,6 @@ export function ScrollFrameSequence() {
         },
       });
 
-      // O conteúdo do hero sai cedo; a sequência cinematográfica continua sozinha.
       const heroContent = scene.querySelector<HTMLElement>('.hero-content');
       const heroBottom = scene.querySelector<HTMLElement>('.hero-bottom');
       const fadeTargets = [heroContent, heroBottom].filter((element): element is HTMLElement => Boolean(element));
@@ -196,10 +296,18 @@ export function ScrollFrameSequence() {
           })
         : null;
 
-      const resize = () => { render(); ScrollTrigger.refresh(); };
+      const resize = () => {
+        render();
+        ScrollTrigger.refresh();
+      };
       window.addEventListener('resize', resize, { passive: true });
+      const resizeObserver = typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(resize)
+        : null;
+      resizeObserver?.observe(canvas);
       cleanup = () => {
         window.removeEventListener('resize', resize);
+        resizeObserver?.disconnect();
         ScrollTrigger.getAll().filter(trigger => trigger.trigger === scene).forEach(trigger => trigger.kill());
         tween.kill();
         fadeTween?.kill();
