@@ -30,6 +30,9 @@ function GuestAccountPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
+  const [pendingEmailConfirmation, setPendingEmailConfirmation] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,11 +43,19 @@ function GuestAccountPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    // INITIAL_SESSION is emitted by Supabase when the listener is registered.
+    // Using a single source avoids getSession() racing with a newer auth event.
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
-      if (event === 'PASSWORD_RECOVERY') setMode('recovery');
+      if (event === 'PASSWORD_RECOVERY') {
+        setMode('recovery');
+        setError('');
+        setMessage('');
+      }
+      if (event === 'SIGNED_OUT') {
+        setStays([]);
+        setProfile({ full_name: '', phone: '', birth_date: '' });
+      }
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -131,8 +142,13 @@ function GuestAccountPage() {
           },
         });
         if (authError) throw authError;
-        if (data.session) setMessage('Cadastro realizado. Sua conta já está pronta.');
-        else setMessage('Cadastro iniciado! Verifique seu e-mail para confirmar a conta antes de entrar.');
+        if (data.session) {
+          setPendingEmailConfirmation(false);
+          setMessage('Cadastro realizado. Sua conta já está pronta.');
+        } else {
+          setPendingEmailConfirmation(true);
+          setMessage('Cadastro iniciado! Verifique seu e-mail para confirmar a conta antes de entrar.');
+        }
       } else if (mode === 'recovery') {
         if (session) {
           if (password.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
@@ -156,18 +172,69 @@ function GuestAccountPage() {
     } finally { setBusy(false); }
   };
 
+  const resendConfirmation = async () => {
+    if (!email.trim()) {
+      setError('Informe o e-mail usado no cadastro.');
+      return;
+    }
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: window.location.origin + '/minha-conta' },
+      });
+      if (resendError) throw resendError;
+      setMessage('Enviamos um novo link de confirmação. Confira sua caixa de entrada e o spam.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível reenviar o e-mail.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updateAccountPassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (newPassword.length < 8) {
+      setError('A nova senha precisa ter pelo menos 8 caracteres.');
+      return;
+    }
+    if (newPassword !== newPasswordConfirm) {
+      setError('As novas senhas não coincidem.');
+      return;
+    }
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword });
+      if (passwordError) throw passwordError;
+      setNewPassword('');
+      setNewPasswordConfirm('');
+      setMessage('Sua senha foi alterada com segurança.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível alterar sua senha.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase || !session) return;
     setBusy(true); setError(''); setMessage('');
-    const { error: saveError } = await supabase.from('profiles').update({
-      full_name: profile.full_name.trim(),
-      phone: profile.phone.trim(),
-      birth_date: profile.birth_date || null,
-    }).eq('id', session.user.id);
-    if (saveError) setError(saveError.message);
-    else setMessage('Seus dados foram atualizados.');
-    setBusy(false);
+    try {
+      if (profile.full_name.trim().length < 3) throw new Error('Informe seu nome completo.');
+      const { error: saveError } = await supabase.from('profiles').update({
+        full_name: profile.full_name.trim(),
+        phone: profile.phone.trim(),
+        birth_date: profile.birth_date || null,
+      }).eq('id', session.user.id);
+      if (saveError) throw saveError;
+      setMessage('Seus dados foram atualizados.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível salvar seus dados.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const submitReview = async (stay: Stay) => {
@@ -255,6 +322,7 @@ function GuestAccountPage() {
             </form>
             {error && <p className="guest-signup-feedback is-error" role="alert">{error}</p>}
             {message && <p className="guest-signup-feedback" role="status">{message}</p>}
+            {pendingEmailConfirmation && <button type="button" className="guest-text-button" disabled={busy} onClick={() => void resendConfirmation()}>Reenviar e-mail de confirmação</button>}
           </div>
         </section>
       ) : mode === 'login' && !session && isSupabaseConfigured ? (
@@ -322,6 +390,9 @@ function GuestAccountPage() {
               <label>E-mail<input value={session.user.email ?? ''} disabled/></label>
               <button className="guest-primary-button" disabled={busy || accountLoading}>{busy ? 'Salvando...' : 'Salvar meus dados'} <ArrowRight size={16}/></button>
             </form>
+            {!session.user.email_confirmed_at && (
+              <p className="guest-feedback" role="status">Seu e-mail ainda não foi confirmado. Confirme o endereço para manter sua conta protegida.</p>
+            )}
             <section className="guest-account-history">
               <span>HISTÓRICO DE HOSPEDAGENS</span>
               {accountLoading ? <p>Carregando suas hospedagens...</p> : stays.length ? stays.map((stay) => (
@@ -344,6 +415,18 @@ function GuestAccountPage() {
                   ) : null}
                 </article>
               )) : <p>Suas hospedagens aparecerão aqui assim que houver reservas realizadas com esta conta.</p>}
+            </section>
+            <section className="guest-account-history" aria-labelledby="guest-account-security">
+              <span id="guest-account-security">SEGURANÇA DA CONTA</span>
+              <form className="guest-form" onSubmit={updateAccountPassword}>
+                <label>Nova senha
+                  <div className="guest-input-wrap"><LockKeyhole size={17}/><input type={showPassword ? 'text' : 'password'} required minLength={8} value={newPassword} onChange={e => setNewPassword(e.target.value)} autoComplete="new-password" placeholder="Mínimo de 8 caracteres"/></div>
+                </label>
+                <label>Confirmar nova senha
+                  <input type={showPassword ? 'text' : 'password'} required minLength={8} value={newPasswordConfirm} onChange={e => setNewPasswordConfirm(e.target.value)} autoComplete="new-password" placeholder="Repita a nova senha"/>
+                </label>
+                <button className="guest-primary-button" disabled={busy}>{busy ? 'Atualizando...' : 'Alterar senha'} <ShieldCheck size={16}/></button>
+              </form>
             </section>
             <button className="guest-text-button" onClick={signOut}>Sair da conta</button>
           </>
