@@ -33,6 +33,7 @@ function GuestAccountPage() {
   const [newPassword, setNewPassword] = useState('');
   const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [pendingEmailConfirmation, setPendingEmailConfirmation] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -147,8 +148,22 @@ function GuestAccountPage() {
           setMessage('Cadastro realizado. Sua conta já está pronta.');
         } else {
           setPendingEmailConfirmation(true);
-          setMessage('Cadastro iniciado! Verifique seu e-mail para confirmar a conta antes de entrar.');
+          setVerificationCode('');
+          setMode('verify');
+          setMessage('Enviamos um código de confirmação para seu e-mail. Digite-o abaixo para ativar sua conta.');
         }
+      } else if (mode === 'verify') {
+        if (!/^\\d{6}$/.test(verificationCode.trim())) throw new Error('Digite o código de 6 dígitos recebido por e-mail.');
+        const { error: verifyError } = await supabase.auth.verifyOtp({
+          email: email.trim().toLowerCase(),
+          token: verificationCode.trim(),
+          type: 'signup',
+        });
+        if (verifyError) throw verifyError;
+        setPendingEmailConfirmation(false);
+        setVerificationCode('');
+        setMessage('E-mail confirmado! Sua conta está ativada. Agora você já pode entrar.');
+        setMode('login');
       } else if (mode === 'recovery') {
         if (session) {
           if (password.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
@@ -347,6 +362,40 @@ function GuestAccountPage() {
             {pendingEmailConfirmation && <button type="button" className="guest-text-button" disabled={busy} onClick={() => void resendConfirmation()}>Reenviar e-mail de confirmação</button>}
           </div>
         </section>
+      ) : mode === 'verify' && !session && isSupabaseConfigured ? (
+        <div className="guest-login-shell">
+          <header className="guest-login-header">
+            <Link to="/" className="guest-login-brand"><span>VILA LAMOUR</span><small>O TEMPO É SEU</small></Link>
+            <nav className="guest-login-nav" aria-label="Navegação principal">
+              <Link to="/">Início</Link>
+              <a href="/#destinos">Destinos</a>
+              <a href="/#experiencias">Experiências</a>
+              <a href="/#sobre">Sobre nós</a>
+            </nav>
+            <div className="guest-login-actions"><span>PT</span><a href="/#destinos" className="guest-login-reserve">Reservar <span aria-hidden="true">↗</span></a></div>
+          </header>
+          <main className="guest-login-main">
+            <section className="guest-login-card" aria-label="Confirmar e-mail">
+              <div className="guest-login-card-heading">
+                <p className="guest-login-card-brand">VILA LAMOUR</p>
+                <p className="guest-login-card-eyebrow">SÓ MAIS UM PASSO</p>
+                <h1>Confirme seu e-mail.</h1>
+                <p className="guest-login-description">Enviamos um código de 6 dígitos para <strong>{email}</strong>. Digite o código abaixo para ativar sua conta.</p>
+              </div>
+              <form className="guest-login-form" onSubmit={submit} noValidate>
+                <label>Código de confirmação
+                  <div className="guest-login-input-wrap"><ShieldCheck size={16}/><input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={e => setVerificationCode(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" aria-label="Código de confirmação de 6 dígitos"/></div>
+                </label>
+                <button className="guest-login-submit" disabled={busy || verificationCode.length !== 6}><span>{busy ? 'Verificando...' : 'Confirmar e-mail'}</span><ArrowRight size={17}/></button>
+              </form>
+              {error && <p className="guest-login-feedback is-error" role="alert">{error}</p>}
+              {message && <p className="guest-login-feedback" role="status">{message}</p>}
+              <button type="button" className="guest-text-button" disabled={busy} onClick={() => void resendConfirmation()}>Reenviar código</button>
+              <p className="guest-login-switch">Digitou o e-mail errado? <button type="button" onClick={() => { setMode('register'); setVerificationCode(''); setError(''); setMessage(''); }}>Voltar ao cadastro</button></p>
+              <div className="guest-login-card-footer">O TEMPO É SEU.</div>
+            </section>
+          </main>
+        </div>
       ) : mode === 'login' && !session && isSupabaseConfigured ? (
         <div className="guest-login-shell">
           <header className="guest-login-header">
