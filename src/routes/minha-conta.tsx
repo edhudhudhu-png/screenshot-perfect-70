@@ -153,7 +153,7 @@ function GuestAccountPage() {
           setMessage('Enviamos um código de confirmação para seu e-mail. Digite-o abaixo para ativar sua conta.');
         }
       } else if (mode === 'verify') {
-        if (!/^\\d{6}$/.test(verificationCode.trim())) throw new Error('Digite o código de 6 dígitos recebido por e-mail.');
+        if (!/^\d{6}$/.test(verificationCode.trim())) throw new Error('Digite o código de 6 dígitos recebido por e-mail.');
         const { error: verifyError } = await supabase.auth.verifyOtp({
           email: email.trim().toLowerCase(),
           token: verificationCode.trim(),
@@ -384,7 +384,7 @@ function GuestAccountPage() {
               </div>
               <form className="guest-login-form" onSubmit={submit} noValidate>
                 <label>Código de confirmação
-                  <div className="guest-login-input-wrap"><ShieldCheck size={16}/><input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={e => setVerificationCode(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" aria-label="Código de confirmação de 6 dígitos"/></div>
+                  <div className="guest-login-input-wrap"><ShieldCheck size={16}/><input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={e => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" aria-label="Código de confirmação de 6 dígitos"/></div>
                 </label>
                 <button className="guest-login-submit" disabled={busy || verificationCode.length !== 6}><span>{busy ? 'Verificando...' : 'Confirmar e-mail'}</span><ArrowRight size={17}/></button>
               </form>
