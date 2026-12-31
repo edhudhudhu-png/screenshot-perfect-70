@@ -134,7 +134,7 @@ function GuestAccountPage() {
         if (password !== passwordConfirm) throw new Error('As senhas não coincidem.');
         if (!termsAccepted) throw new Error('Você precisa aceitar os Termos de Uso e a Política de Privacidade.');
         const { data, error: authError } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           password,
           options: {
             data: { full_name: profile.full_name.trim(), phone: profile.phone.trim(), birth_date: profile.birth_date },
@@ -158,12 +158,12 @@ function GuestAccountPage() {
           setPassword(''); setPasswordConfirm(''); setMode('login');
           setMessage('Senha atualizada. Você já pode continuar usando sua conta.');
         } else {
-          const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/minha-conta' });
+          const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: window.location.origin + '/minha-conta' });
           if (authError) throw authError;
           setMessage('Se o endereço estiver cadastrado, você receberá um link para redefinir a senha.');
         }
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
         if (authError) throw authError;
         setMessage('Acesso realizado com sucesso.');
       }
@@ -181,7 +181,7 @@ function GuestAccountPage() {
     try {
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         options: { emailRedirectTo: window.location.origin + '/minha-conta' },
       });
       if (resendError) throw resendError;
@@ -241,24 +241,38 @@ function GuestAccountPage() {
     if (!supabase || !session) return;
     const draft = reviewDrafts[stay.id] ?? { rating: 5, body: '' };
     setBusy(true); setError(''); setMessage('');
-    const { data, error: reviewError } = await supabase.from('reviews').insert({
-      reservation_id: stay.id,
-      hotel_id: stay.hotel_id,
-      guest_id: stay.lead_guest_id,
-      created_by_profile_id: session.user.id,
-      rating: draft.rating,
-      body: draft.body.trim() || null,
-      status: 'pending',
-    }).select('id, rating, title, body, status').single();
-    if (reviewError) setError(reviewError.message);
-    else {
+    try {
+      const { data, error: reviewError } = await supabase.from('reviews').insert({
+        reservation_id: stay.id,
+        hotel_id: stay.hotel_id,
+        guest_id: stay.lead_guest_id,
+        created_by_profile_id: session.user.id,
+        rating: draft.rating,
+        body: draft.body.trim() || null,
+        status: 'pending',
+      }).select('id, rating, title, body, status').single();
+      if (reviewError) throw reviewError;
       setStays((current) => current.map((item) => item.id === stay.id ? { ...item, review: data } : item));
       setMessage('Obrigado por compartilhar sua experiência. Sua avaliação foi enviada para análise.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível enviar sua avaliação.');
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   };
 
-  const signOut = async () => { await supabase?.auth.signOut(); setMessage('Você saiu da sua conta.'); };
+  const signOut = async () => {
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+      setMessage('Você saiu da sua conta.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível sair da conta.');
+    } finally {
+      setBusy(false);
+    }
+  };
   const formatDate = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString('pt-BR');
   const nights = (start: string, end: string) => Math.max(1, Math.round((new Date(end + 'T00:00:00').getTime() - new Date(start + 'T00:00:00').getTime()) / 86400000));
   const statusLabel: Record<string, string> = {
