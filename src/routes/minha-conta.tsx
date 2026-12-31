@@ -168,7 +168,15 @@ function GuestAccountPage() {
         setMessage('Acesso realizado com sucesso.');
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível concluir. Tente novamente.');
+      const authCode = cause && typeof cause === 'object' && 'code' in cause
+        ? String((cause as { code?: unknown }).code ?? '')
+        : '';
+      if (mode === 'login' && authCode === 'email_not_confirmed') {
+        setPendingEmailConfirmation(true);
+        setError('Este e-mail ainda não foi confirmado. Reenvie o link de confirmação para liberar seu acesso.');
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Não foi possível concluir. Tente novamente.');
+      }
     } finally { setBusy(false); }
   };
 
@@ -372,6 +380,7 @@ function GuestAccountPage() {
               <p className="guest-login-switch">Ainda não tem uma conta? <button type="button" onClick={() => { setMode('register'); setError(''); setMessage(''); }}>Cadastre-se</button></p>
               {error && <p className="guest-login-feedback is-error" role="alert">{error}</p>}
               {message && <p className="guest-login-feedback" role="status">{message}</p>}
+              {pendingEmailConfirmation && <button type="button" className="guest-text-button" disabled={busy} onClick={() => void resendConfirmation()}>Reenviar e-mail de confirmação</button>}
               <div className="guest-login-card-footer">O TEMPO É SEU.</div>
             </section>
           </main>
